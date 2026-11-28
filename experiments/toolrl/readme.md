@@ -492,6 +492,23 @@ advantages = [0.0] * observation_len + [sample.advantage] * len(sample.tokens)
 
 然后我们将 prompt 位置的 advantage 全部置 0，只有模型生成的 completion token 参与 loss 的计算。
 
+随后构造 PyTRIO `Datum`：
+
+```python
+datum = trio.Datum(
+    model_input=trio.ModelInput.from_ints(input_tokens),
+    loss_fn_inputs={
+        "target_tokens": np.asarray(target_tokens, dtype=np.int64),
+        "logprobs": np.asarray(logprobs, dtype=np.float32),
+        "advantages": np.asarray(advantages, dtype=np.float32),
+    },
+)
+```
+
+`input_tokens`、`target_tokens`、`logprobs` 和 `advantages` 必须经过同一次自回归右移，并且长度严格一致：第 t 个位置的输入预测的是第 t+1 个 token，所以 input 去掉了 completion 的最后一个 token，target 去掉了 prompt 的第一个 token（prompt 部分用 0 占位）。`build_datum` 会检查四者长度，不一致直接报错。
+
+`logprobs` 是 PPO 重要性比率里的旧策略概率，必须来自 rollout 时的 sampler：每一步先用当前 LoRA 权重导出 sampler 再采样（见第七步），采样时返回的 logprobs 直接存下来，不能在模型更新后重新计算。
+
 ## 第七步：用整批轨迹更新策略
 
 [`train.py`](./train.py) 的每一步：
