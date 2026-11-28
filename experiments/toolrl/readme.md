@@ -458,9 +458,13 @@ class RewardConfig:
 
 与仓库 GRPO 章节只减均值不同，ToolRL 论文的公式还除以了组内标准差：
 
-```text
-A_i = (r_i − mean(r)) / (std(r) + η)
-```
+$$
+A_i = \frac{r_i - \mu}{\sigma + \eta}, \qquad
+\mu = \frac{1}{4} \sum_{j=1}^{4} r_j, \qquad
+\sigma = \sqrt{\frac{1}{4} \sum_{j=1}^{4} \left(r_j - \mu\right)^2}
+$$
+
+其中 4 是组大小（同一道题的采样条数），$\eta = 10^{-6}$ 防止组内 reward 全部相同时除以 0。
 
 ```python
 centered = rewards - rewards.mean()

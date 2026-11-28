@@ -458,9 +458,13 @@ This chapter **normalizes the double newline**, so that the model's own output h
 
 Unlike the GRPO chapter of this repository, which only subtracts the mean, the formula in the ToolRL paper also divides by the within-group standard deviation:
 
-```text
-A_i = (r_i − mean(r)) / (std(r) + η)
-```
+$$
+A_i = \frac{r_i - \mu}{\sigma + \eta}, \qquad
+\mu = \frac{1}{4} \sum_{j=1}^{4} r_j, \qquad
+\sigma = \sqrt{\frac{1}{4} \sum_{j=1}^{4} \left(r_j - \mu\right)^2}
+$$
+
+Here 4 is the group size (the number of samples per question), and $\eta = 10^{-6}$ prevents division by zero when every reward in the group is the same.
 
 ```python
 centered = rewards - rewards.mean()
