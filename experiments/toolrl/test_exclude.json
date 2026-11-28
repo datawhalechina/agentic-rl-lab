@@ -1,0 +1,13 @@
+{
+  "description": "test.jsonl 中标准答案明显有误、模型几乎不可能完全匹配的样本。eval.py 会同时报告全量与去掉这些样本后的干净子集。id 对应 prepare_data.py 生成的 test.jsonl（seed 31415）。",
+  "excluded": [
+    {"id": "1009", "reason": "嵌套 JSON 在逗号处被错误切开：waypoints(array)/vehicle(dict)/origin/destination(dict) 的内容被截断，碎片如 '\"longitude\": -74.006}, ...' 变成了 schema 中不存在的参数名"},
+    {"id": "132", "reason": "schema 为 float，标准答案却写成字符串：tournamentId='765.0'、seasonId='2020.0'；按 schema 输出数字 765.0 反而判错"},
+    {"id": "2476", "reason": "schema 为 float，标准答案却写成字符串：id='5.0'、id='10.0'；按 schema 输出数字反而判错"},
+    {"id": "42", "reason": "schema 为 float，标准答案却写成字符串：page='20.0'；按 schema 输出数字反而判错"},
+    {"id": "982", "reason": "schema 为 float，标准答案却写成字符串：budget='5000000.0'；按 schema 输出数字反而判错"},
+    {"id": "60", "reason": "schema 为 array，标准答案是被截断的 JSON 字符串：campaigns='[{\"campaign_id\": 1'"},
+    {"id": "2449", "reason": "schema 为 dict，标准答案是被截断的 JSON 字符串：bankDetails='{\"bankId\": \"BKR789\"'"},
+    {"id": "1000", "reason": "schema 为 List[float]，标准答案是未求值的 Python 表达式字符串：inflation='[0.015] * 30'"}
+  ]
+}
