@@ -256,6 +256,9 @@ experiments/spec-o3/outputs/
 experiments/vision-grpo/eval-results*.json
 experiments/tempo/datasets/
 experiments/general-opd/datasets/
+experiments/toolrl/datasets/
+experiments/toolrl/eval-results/
+experiments/toolrl/rollouts/
 # Local experiment tracking artifacts
 **/swanlog/*
 !**/swanlog/.gitignore
