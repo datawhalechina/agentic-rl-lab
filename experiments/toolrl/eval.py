@@ -1,0 +1,221 @@
+"""在 ToolRL 留出的 test 集上评测 base model 或训练后的 sampler weights。
+
+指标（全部基于 reward.py，与训练奖励同一套规则）：
+- reward_mean / format_mean / correct_mean：总奖励与分项均值
+- format_pass_rate：格式完全正确的比例
+- exact_match：预测工具调用列表与标准答案完全一致的比例（只统计含工具调用的样本）
+- response_format_pass_rate：标准答案只含 <response> 的样本里，格式正确的比例
+
+评测 base model:
+uv run python experiments/toolrl/eval.py --output experiments/toolrl/eval-results/base.jsonl
+
+评测训练后的权重:
+uv run python experiments/toolrl/eval.py \
+    --model-path trio://<your_sampler_weights_path> \
+    --output experiments/toolrl/eval-results/step20.jsonl
+
+默认 temperature=0（贪心解码），每题 1 条；需要估计方差时可改为 --temperature 1.0 --n 4。
+
+汇总同时给出 all（全量）和 clean（去掉 test_exclude.json 中标准答案有误的样本）两组指标。
+更新排除列表后，不必重新采样，用 --summarize-only 重新汇总已有结果即可。
+"""
+
+import argparse
+import asyncio
+import json
+from pathlib import Path
+from typing import Any
+
+import pytrio as trio
+from tqdm import tqdm
+
+from data import ToolExample, load_examples
+from protocol import build_prompt, completion_to_response, stop_sequences
+from reward import RewardConfig, score_response
+
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+
+
+def parse_args() -> argparse.Namespace:
+    """解析评测参数。"""
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--data", type=Path, default=SCRIPT_DIR / "datasets" / "test.jsonl")
+    parser.add_argument("--base-model", default="Qwen/Qwen3.5-4B")
+    parser.add_argument("--model-path", default=None, help="save_weights_for_sampler 返回的 trio:// 路径；留空评测 base model")
+    parser.add_argument("--n", type=int, default=1, help="每题采样条数")
+    parser.add_argument("--temperature", type=float, default=0.0)
+    parser.add_argument("--top-p", type=float, default=1.0)
+    parser.add_argument("--max-tokens", type=int, default=1024)
+    parser.add_argument("--limit", type=int, default=0, help="只评测前 N 题；0 表示全部")
+    parser.add_argument("--concurrency", type=int, default=16)
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument(
+        "--strict-think-newline",
+        action="store_true",
+        help="不把 </think> 后的双换行归一成单换行（与官方格式检查完全一致）",
+    )
+    parser.add_argument(
+        "--think-prefill",
+        action="store_true",
+        help="在 prompt 末尾预填 <think>（开启 thinking 渲染），模型直接续写思考内容；默认不预填，与官方一致",
+    )
+    parser.add_argument("--output", type=Path, default=SCRIPT_DIR / "eval-results" / "base.jsonl")
+    parser.add_argument(
+        "--exclude-file",
+        type=Path,
+        default=SCRIPT_DIR / "test_exclude.json",
+        help="标准答案有误的样本 id 列表；汇总时额外报告去掉它们的干净子集",
+    )
+    parser.add_argument("--summarize-only", action="store_true", help="不采样，只根据 --output 已有的逐条结果重新汇总")
+    return parser.parse_args()
+
+
+async def evaluate_example(
+    index: int,
+    example: ToolExample,
+    sampling_client: Any,
+    tokenizer: Any,
+    args: argparse.Namespace,
+    semaphore: asyncio.Semaphore,
+) -> dict[str, Any]:
+    """对一道题采样 n 条并逐条打分。"""
+    prompt = build_prompt(tokenizer, example.instruction, example.input, args.think_prefill)
+    params = trio.SamplingParams(
+        max_tokens=args.max_tokens,
+        seed=args.seed + index,
+        temperature=args.temperature,
+        top_p=args.top_p,
+        stop=stop_sequences(tokenizer),
+    )
+    async with semaphore:
+        response = await sampling_client.sample_async(
+            prompt=trio.ModelInput.from_ints(prompt),
+            num_samples=args.n,
+            sampling_params=params,
+            return_text=True,
+        )
+    generations = []
+    for sequence in response.sequences:
+        text = sequence.text
+        if text is None:
+            text = tokenizer.decode(sequence.tokens, skip_special_tokens=False)
+        text = completion_to_response(text, tokenizer, args.think_prefill)
+        result = score_response(
+            text,
+            example.ground_truth,
+            RewardConfig(normalize_think_newline=not args.strict_think_newline),
+        )
+        generations.append(
+            {
+                "text": text,
+                "stop_reason": str(getattr(sequence, "stop_reason", "")),
+                "num_tokens": len(sequence.tokens),
+                "reward": result.reward,
+                "format_reward": result.format_reward,
+                "correct_reward": result.correct_reward,
+                "exact_match": result.exact_match,
+            }
+        )
+    return {
+        "id": example.id,
+        "has_tool_call": example.has_tool_call,
+        "prompt_tokens": len(prompt),
+        "ground_truth": example.ground_truth,
+        "generations": generations,
+    }
+
+
+def load_excluded_ids(path: Path | None) -> set[str]:
+    """读取标准答案有误的样本 id；文件不存在时返回空集合。"""
+    if path is None or not path.exists():
+        return set()
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return {str(item["id"]) for item in data["excluded"]}
+
+
+def compute_metrics(results: list[dict[str, Any]]) -> dict[str, Any]:
+    """把一组逐条结果汇总成可对比的指标。"""
+
+    def avg(values: list[float]) -> float:
+        return sum(values) / len(values) if values else 0.0
+
+    all_gens = [gen for row in results for gen in row["generations"]]
+    tool_gens = [gen for row in results if row["has_tool_call"] for gen in row["generations"]]
+    resp_gens = [gen for row in results if not row["has_tool_call"] for gen in row["generations"]]
+    return {
+        "num_examples": len(results),
+        "num_tool_examples": sum(bool(row["has_tool_call"]) for row in results),
+        "reward_mean": avg([g["reward"] for g in all_gens]),
+        "format_mean": avg([g["format_reward"] for g in all_gens]),
+        "correct_mean": avg([g["correct_reward"] for g in tool_gens]),
+        "format_pass_rate": avg([float(g["format_reward"] > 0) for g in all_gens]),
+        "exact_match": avg([float(g["exact_match"]) for g in tool_gens]),
+        "response_format_pass_rate": avg([float(g["format_reward"] > 0) for g in resp_gens]),
+        "avg_gen_tokens": avg([float(g["num_tokens"]) for g in all_gens]),
+    }
+
+
+def summarize(results: list[dict[str, Any]], args: argparse.Namespace) -> dict[str, Any]:
+    """同时汇总全量结果和去掉脏样本后的干净子集。"""
+    excluded = load_excluded_ids(args.exclude_file)
+    present = sorted(row["id"] for row in results if row["id"] in excluded)
+    return {
+        "base_model": args.base_model,
+        "model_path": args.model_path,
+        "n": args.n,
+        "temperature": args.temperature,
+        "strict_think_newline": args.strict_think_newline,
+        "think_prefill": args.think_prefill,
+        "excluded_ids": present,
+        "all": compute_metrics(results),
+        "clean": compute_metrics([row for row in results if row["id"] not in excluded]),
+    }
+
+
+def write_summary(results: list[dict[str, Any]], args: argparse.Namespace) -> None:
+    """计算汇总指标并写到逐条结果旁边的 .summary.json。"""
+    summary = summarize(results, args)
+    summary_path = args.output.with_suffix(".summary.json")
+    summary_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
+    print(f"逐条结果: {args.output}\n汇总: {summary_path}")
+
+
+async def evaluate(args: argparse.Namespace) -> None:
+    """创建采样客户端，并发评测全部题目并落盘。"""
+    if args.summarize_only:
+        # 不重新采样，只用已有的逐条结果重新计算汇总（例如更新了排除列表之后）。
+        with args.output.open(encoding="utf-8") as file:
+            write_summary([json.loads(line) for line in file], args)
+        return
+
+    examples = load_examples(args.data)
+    if args.limit > 0:
+        examples = examples[: args.limit]
+    service_client = trio.ServiceClient()
+    sampling_client = await service_client.create_sampling_client_async(
+        base_model=args.base_model,
+        model_path=args.model_path,
+    )
+    tokenizer = sampling_client.get_tokenizer()
+    semaphore = asyncio.Semaphore(args.concurrency)
+
+    results: list[dict[str, Any]] = [{}] * len(examples)
+    with tqdm(total=len(examples), desc="ToolRL eval", unit="example") as progress:
+
+        async def run(index: int, example: ToolExample) -> None:
+            results[index] = await evaluate_example(index, example, sampling_client, tokenizer, args, semaphore)
+            progress.update(1)
+
+        await asyncio.gather(*(run(index, example) for index, example in enumerate(examples)))
+
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    with args.output.open("w", encoding="utf-8") as file:
+        for row in results:
+            file.write(json.dumps(row, ensure_ascii=False) + "\n")
+    write_summary(results, args)
+
+
+if __name__ == "__main__":
+    asyncio.run(evaluate(parse_args()))
