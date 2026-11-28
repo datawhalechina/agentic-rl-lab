@@ -64,9 +64,11 @@ Two things are very different from Search-R1 and ReTool:
 1. **Tools are not executed during training.** The official data splits multi-step trajectories into single-step samples, and the dialogue history is concatenated into the prompt. The reward only compares "what the model wants to call" with "what the ground truth called". So this chapter has no sandbox, no search backend and no multi-turn rollout.
 2. **Every sample has different tools.** The tool list is written in each sample's own system prompt, so the model cannot score by memorizing a few tool names.
 
-My own impression of ToolRL's training method is that it sits between ORM and PRM, with a bit of an SFT flavor.
+My own impression is that ToolRL's training method sits between ORM and PRM, with a bit of an SFT flavor.
 
-Viewed over the whole trajectory of a task, it looks like PRM: every step gets a reward, so the reward signal is very dense. But it is actually ORM: every step of the full trajectory is scored on that step's output, yet only the final tool call of the step is checked, and the reasoning is never evaluated token by token. And unlike Search-R1, where the reasoning at the current step builds on the model's own samples from earlier steps, every single-step sample in ToolRL builds on a given ground-truth dialogue history, so the tool choice at every step has its own ground truth and a step-level reward can be computed.
+Viewed over a whole task, it looks like PRM: a multi-step trajectory is split into many single-step samples, every step gets its own reward, and the signal is very dense. But at the level of a single sample, it is really ORM: only the tool call the step finally outputs is checked, the intermediate reasoning is not scored, let alone evaluated token by token.
+
+The SFT flavor comes from its inputs. In Search-R1, the model's reasoning at the current step builds on the trajectory it sampled itself in earlier steps; in ToolRL, every single-step sample builds on the ground-truth dialogue history given by the dataset, somewhat like teacher forcing in SFT. And precisely because the history is fixed, the tool to call at every step has its own ground truth, so a reward can be computed step by step.
 
 ## ToolRL's reward design
 
