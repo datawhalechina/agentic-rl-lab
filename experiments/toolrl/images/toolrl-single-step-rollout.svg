@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="640" viewBox="0 0 1560 640">
+  <defs>
+    <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" orient="auto-start-reverse">
+      <path d="M1,1 L10,6 L1,11" fill="none" stroke="#1e1e24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrow-indigo" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" orient="auto-start-reverse">
+      <path d="M1,1 L10,6 L1,11" fill="none" stroke="#5b5bd6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      text { font-family: 'Comic Sans MS', 'Segoe Print', sans-serif; font-style: italic; fill: #1e1e24; }
+      .title { font-size: 40px; }
+      .subtitle { font-size: 18px; fill: #6b6b7b; }
+      .stage { font-size: 23px; fill: #5b5bd6; letter-spacing: 0.5px; }
+      .big { font-size: 31px; }
+      .mid { font-size: 23px; }
+      .code { font-size: 18px; font-style: normal; fill: #3a3a48; }
+      .code-muted { font-size: 18px; font-style: normal; fill: #9a9aa8; }
+      .sub { font-size: 17px; fill: #55556b; }
+      .accent { font-size: 17px; fill: #4f6cf0; }
+      .note { font-size: 17px; fill: #55557a; }
+      .muted { font-size: 16px; fill: #6b6b7b; }
+      .head { font-size: 19px; fill: #1e1e24; }
+      .score { font-size: 27px; font-style: normal; fill: #1e1e24; }
+      .good { fill: #5b5bd6; }
+      .bad { fill: #c9545d; }
+      .line { stroke: #1e1e24; stroke-width: 2; fill: none; }
+      .dash { stroke: #5b5bd6; stroke-width: 2; stroke-dasharray: 10 8; fill: none; }
+      .box { fill: #f0f0fd; stroke: #5b5bd6; stroke-width: 2.5; }
+      .box-gt { fill: #eef4ff; stroke: #7aa2f7; stroke-width: 2; }
+      .box-bad { fill: #fdf2f2; stroke: #d98a90; stroke-width: 2; }
+      .box-plain { fill: #f8f8fa; stroke: #c8c8d0; stroke-width: 2; }
+      .sep { stroke: #e2e2ea; stroke-width: 1.5; }
+    </style>
+  </defs>
+  <rect width="1560" height="640" fill="#ffffff"/>
+  <text x="64" y="72" class="title">ToolRL · Single-Step Tool-Call Rollout</text>
+  <text x="66" y="114" class="subtitle">one decision step per sample · the history comes from the gold trajectory · tools are never executed during training</text>
+  <g transform="translate(0,-40)">
+
+  <!-- dashed: gold trajectory builds the next step -->
+  <path d="M1090,238 L1090,226 L230,226 L230,256" class="dash" marker-end="url(#arrow-indigo)"/>
+  <text x="660" y="214" class="note" text-anchor="middle">next step = history + gold &lt;tool_call&gt; + gold &lt;obs&gt;  ·  pre-split, no tool is executed</text>
+
+  <!-- Dialogue History -->
+  <text x="90" y="300" class="big">Dialogue History</text>
+  <text x="92" y="338" class="sub">tool list · &lt;user&gt; query · past steps</text>
+
+  <path d="M372,290 L462,290" class="line" marker-end="url(#arrow)"/>
+
+  <!-- Policy -->
+  <text x="486" y="300" class="big">Qwen3.5-4B</text>
+  <text x="488" y="338" class="accent">LoRA · trainable</text>
+
+  <path d="M680,290 L862,290" class="line" marker-end="url(#arrow)"/>
+  <text x="771" y="275" class="muted" text-anchor="middle">sample × 4</text>
+
+  <!-- Rollout box -->
+  <rect x="880" y="238" width="420" height="120" rx="16" class="box"/>
+  <text x="908" y="276" class="code">&lt;think&gt; … &lt;/think&gt;</text>
+  <text x="908" y="308" class="code">&lt;tool_call&gt; {…} &lt;/tool_call&gt;</text>
+  <text x="908" y="340" class="code-muted">&lt;response&gt; … &lt;/response&gt;</text>
+  <text x="1150" y="340" class="muted">optional</text>
+
+  <path d="M1090,358 L1090,470" class="line" marker-end="url(#arrow)"/>
+  <text x="1106" y="420" class="muted">parse &amp; score</text>
+
+  <!-- Reward box -->
+  <rect x="880" y="480" width="420" height="104" rx="16" class="box"/>
+  <text x="1090" y="522" class="mid" text-anchor="middle">R = R_format + R_correct</text>
+  <text x="1090" y="558" class="sub" text-anchor="middle">{0, 1}  +  [−3, 3]  →  [−3, 4]</text>
+
+  <path d="M880,532 L818,532" class="line" marker-end="url(#arrow)"/>
+
+  <!-- GRPO box -->
+  <rect x="380" y="480" width="420" height="104" rx="16" class="box"/>
+  <text x="590" y="522" class="mid" text-anchor="middle">GRPO Update</text>
+  <text x="590" y="558" class="sub" text-anchor="middle">A = (r − mean) / std · ppo clip · no KL</text>
+
+  <path d="M590,480 L590,356" class="line" marker-end="url(#arrow)"/>
+  <text x="606" y="425" class="muted">updated LoRA</text>
+
+  <text x="780" y="634" class="note" text-anchor="middle">history is prompt only  ·  loss falls on the newly generated &lt;think&gt; and &lt;tool_call&gt; / &lt;response&gt; tokens</text>
+
+    </g>
+</svg>
