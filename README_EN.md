@@ -11,7 +11,7 @@
 </p>
 
 <p>
-  Reproduce and dissect frontier LLM reinforcement learning algorithms — GRPO, OPD, OPSD, GSPO, DAPO, Search-R1, ReTool, ALFWorld, Vision GRPO, TEMPO, AgentOPSD, Spec-o3, PyTrio-Jev and more — with simpler code and lower barriers to accessing compute.
+  Reproduce and dissect frontier LLM reinforcement learning algorithms — GRPO, OPD, OPSD, GSPO, DAPO, Search-R1, ReTool, ToolRL, ALFWorld, Vision GRPO, TEMPO, AgentOPSD, Spec-o3, PyTrio-Jev and more — with simpler code and lower barriers to accessing compute.
 </p>
 
 <p>
@@ -67,6 +67,7 @@ This is a lab notebook and tutorial-style repository. I use [PyTRIO](https://pyt
 | [AgentOPSD](./experiments/agentopsd/readme.md) | Use a skill-guided Self-Teacher for turn-level credit assignment | [Read](https://datawhalechina.github.io/agentic-rl-lab/en/experiments/agentopsd/) |
 | [Search-R1](./experiments/search-r1/readme.md) | Reproduce multi-turn search RL with Qwen3.5-4B, PyTRIO, and switchable online search backends | [Read](https://datawhalechina.github.io/agentic-rl-lab/en/experiments/search-r1/) |
 | [ReTool](./experiments/retool/readme.md) | Reproduce code-interleaved Agentic RL with Qwen3.5-4B, PyTRIO, and a local code sandbox | [Read](https://datawhalechina.github.io/agentic-rl-lab/en/experiments/retool/) |
+| [ToolRL](./experiments/toolrl/readme.md) | Reproduce ToolRL with Qwen3.5-4B and PyTRIO, training single-step tool calls with a format reward and fine-grained correctness rewards | [Read](https://datawhalechina.github.io/agentic-rl-lab/en/experiments/toolrl/) |
 | [ALFWorld](./experiments/alfworld/readme.md) | Train a household agent with 12K-token long trajectories, a real TextWorld environment, and group-relative advantage | [Read](https://datawhalechina.github.io/agentic-rl-lab/en/experiments/alfworld/) |
 | [TEMPO](./experiments/tempo/readme.md) | Algorithm-level reproduction of macro-step optimization with a generative critic | [Read](https://datawhalechina.github.io/agentic-rl-lab/en/experiments/tempo/) |
 | [Spec-o3](https://github.com/datawhalechina/agentic-rl-lab/blob/main/experiments/spec-o3/readme.md) | Find stars with reinforcement learning: use SFT + GRPO to interleave spectral inspection, reasoning, and tool use | [Read](https://datawhalechina.github.io/agentic-rl-lab/en/experiments/spec-o3/) |

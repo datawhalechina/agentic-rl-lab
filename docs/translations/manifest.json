@@ -178,5 +178,17 @@
     "sourceSha256": "7fd0b2ffb35fe73f228e4c80d901afb921eed242ce0dd0c9ebdc7faf2f0d1bb1",
     "translatedAt": "2026-11-17",
     "engine": "English translation reviewed against source; original code and equations preserved"
+  },
+  "docs/translations/en/toolrl.md": {
+    "source": "experiments/toolrl/readme.md",
+    "sourceSha256": "06b6b91e64c7c7613a23be333b98599d943088a3011c69034880ea038fc13d89",
+    "translatedAt": "2026-11-28",
+    "engine": "English translation reviewed against source; original code and equations preserved"
+  },
+  "docs/translations/en/toolrl.run.md": {
+    "source": "experiments/toolrl/start.md",
+    "sourceSha256": "5390cecc3f89eabc6f378041c923fd13fb451089e42837789892c09431e37b47",
+    "translatedAt": "2026-11-28",
+    "engine": "English translation reviewed against source; original code and equations preserved"
   }
 }
