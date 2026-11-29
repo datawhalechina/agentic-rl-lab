@@ -5,7 +5,7 @@
 > **Code and reproduction resources**
 >
 > - Full code for this chapter: [experiments/toolrl](https://github.com/datawhalechina/agentic-rl-lab/tree/main/experiments/toolrl)
-> - SwanLab training runs: [toolrl-qwen35-4b-step20-noprefill](https://swanlab.cn/@zb/agentic-rl-lab-toolrl/v1/c3mr89/runs/c5js8ady/chart) (main experiment), [toolrl-qwen35-4b-step20-norm](https://swanlab.cn/@zb/agentic-rl-lab-toolrl/v1/c3mr89/runs/fk5rmk84/chart) (`<think>` prefill ablation)
+> - SwanLab training runs: [toolrl-qwen35-4b-step20-main](https://swanlab.cn/@zb/agentic-rl-lab-toolrl/v1/c3mr89/runs/c5js8ady/chart) (main experiment), [toolrl-qwen35-4b-step20-prefill](https://swanlab.cn/@zb/agentic-rl-lab-toolrl/v1/c3mr89/runs/fk5rmk84/chart) (`<think>` prefill ablation), [toolrl-qwen35-4b-step20-prefill-strict-legacy](https://swanlab.cn/@zb/agentic-rl-lab-toolrl/v1/c3mr89/runs/24fv1dmy/chart) (`<think>` prefill + official strict format, control)
 > - ToolRL paper: [ToolRL: Reward is All Tool Learning Needs](https://arxiv.org/abs/2504.13958)
 > - Official code: [qiancheng0/ToolRL](https://github.com/qiancheng0/ToolRL)
 

@@ -5,7 +5,7 @@
 > **代码与复现资源**
 >
 > - 本文完整代码：[experiments/toolrl](https://github.com/datawhalechina/agentic-rl-lab/tree/main/experiments/toolrl)
-> - SwanLab 训练记录：[toolrl-qwen35-4b-step20-noprefill](https://swanlab.cn/@zb/agentic-rl-lab-toolrl/v1/c3mr89/runs/c5js8ady/chart)（主实验）、[toolrl-qwen35-4b-step20-norm](https://swanlab.cn/@zb/agentic-rl-lab-toolrl/v1/c3mr89/runs/fk5rmk84/chart)（预填 `<think>` 消融）
+> - SwanLab 训练记录：[toolrl-qwen35-4b-step20-main](https://swanlab.cn/@zb/agentic-rl-lab-toolrl/v1/c3mr89/runs/c5js8ady/chart)（主实验）、[toolrl-qwen35-4b-step20-prefill](https://swanlab.cn/@zb/agentic-rl-lab-toolrl/v1/c3mr89/runs/fk5rmk84/chart)（预填 `<think>` 消融）、[toolrl-qwen35-4b-step20-prefill-strict-legacy](https://swanlab.cn/@zb/agentic-rl-lab-toolrl/v1/c3mr89/runs/24fv1dmy/chart)（预填 `<think>` + 官方严格格式，对照组）
 > - ToolRL 论文：[ToolRL: Reward is All Tool Learning Needs](https://arxiv.org/abs/2504.13958)
 > - 官方代码：[qiancheng0/ToolRL](https://github.com/qiancheng0/ToolRL)
 

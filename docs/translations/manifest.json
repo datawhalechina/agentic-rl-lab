@@ -181,7 +181,7 @@
   },
   "docs/translations/en/toolrl.md": {
     "source": "experiments/toolrl/readme.md",
-    "sourceSha256": "472fd4813c73e33d14f2cf9c491d9b37794a4be1b24edcc52cbd60d125a54534",
+    "sourceSha256": "941db306eff1010664a1b259dd74c936e77b09141ac012274c0fb86e50f90c98",
     "translatedAt": "2026-11-28",
     "engine": "English translation reviewed against source; original code and equations preserved"
   },
