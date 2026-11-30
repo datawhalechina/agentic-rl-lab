@@ -1,0 +1,127 @@
+# 原生 verl 的公共执行配置。各章在自己的 verl.yaml 中覆盖训练参数。
+defaults:
+  - ppo_trainer
+  - _self_
+
+# 各章配置通过 defaults 引用本文件，并自行声明 searchpath。
+
+data:
+  # 单题游标保证跨数据集末尾时不丢题，完整训练批仍由 train_batch_size 决定。
+  gen_batch_size: 1
+  shuffle: false
+  seed: 42
+  dataloader_num_workers: 0
+  filter_overlong_prompts: false
+  truncation: error
+  apply_chat_template_kwargs:
+    enable_thinking: false
+  val_files: ${data.train_files}
+
+actor_rollout_ref:
+  model:
+    path: Qwen/Qwen3.5-4B
+    lora_rank: 32
+    lora_alpha: ${actor_rollout_ref.model.lora_rank}
+    lora:
+      # Qwen3.5 共享输入/输出基础权重；若显式开启输出层 LoRA，必须保持独立增量。
+      merge: false
+    # 只给注意力与 MLP 挂 LoRA，不给 lm_head 挂 LoRA。
+    # vLLM 加载多模态外壳模型时，输出层 LoRA 需要额外的嵌入适配。
+    target_modules: '(.*language_model.*\.(q_proj|k_proj|v_proj|o_proj|gate_proj|up_proj|down_proj|in_proj_qkv|in_proj_z|in_proj_b|in_proj_a|out_proj))$'
+    enable_gradient_checkpointing: true
+    use_fused_kernels: false
+    # 使用稠密 SDPA 路径，保留 padding mask，固定版本环境不依赖编译版 FlashAttention2。
+    use_remove_padding: false
+    override_config:
+      attn_implementation: sdpa
+  actor:
+    # FSDP2 通过 DTensor.full_tensor() 收集 LoRA 参数，支持单卡。
+    strategy: fsdp2
+    ppo_micro_batch_size_per_gpu: 1
+    ppo_epochs: 1
+    shuffle: false
+    use_dynamic_bsz: false
+    use_torch_compile: false
+    use_kl_loss: false
+    entropy_coeff: 0.0
+    grad_clip: .inf
+    optim:
+      lr: 4.0e-5
+      betas: [0.9, 0.95]
+      weight_decay: 0.0
+      clip_grad: .inf
+      lr_warmup_steps: 0
+      lr_warmup_steps_ratio: 0.0
+      lr_scheduler_type: constant
+      override_optimizer_config:
+        eps: 1.0e-12
+    checkpoint:
+      # 原生 FSDP 每 rank 写一份模型分片；这里只持久化 adapter 张量。
+      save_lora_only: true
+    fsdp_config:
+      model_dtype: bf16
+      use_orig_params: true
+      use_torch_compile: false
+      # 除当前活跃的 FSDP 单元外，actor 全量权重与 Adam 状态留在 CPU。
+      param_offload: true
+      optimizer_offload: true
+  rollout:
+    name: vllm
+    mode: async
+    # 限制 vLLM 并发序列数，不改变 rollout.n 指定的每题采样数。
+    max_num_seqs: 256
+    temperature: 1.0
+    top_p: 1.0
+    top_k: -1
+    dtype: bfloat16
+    calculate_log_probs: true
+    logprobs_mode: raw_logprobs
+    log_prob_micro_batch_size_per_gpu: 1
+    tensor_model_parallel_size: 1
+    # 以整张 GPU 的显存为基准设置 vLLM 的显存预算。
+    # 与其他进程共用 GPU 时，可以在命令行调小这个比例。
+    gpu_memory_utilization: 0.5
+    enforce_eager: true
+    free_cache_engine: true
+    # vLLM 从同一固定基座启动，只同步 LoRA 增量；分层导出避免复制整份 FSDP 参数。
+    load_format: safetensors
+    layered_summon: true
+
+algorithm:
+  use_kl_in_reward: false
+  filter_groups:
+    enable: false
+  rollout_correction:
+    bypass_mode: true
+    rollout_is: null
+    rollout_rs: null
+
+reward:
+  custom_reward_function:
+    # 各章的 train_ppo.sh 在启动 Hydra 前导出 TUTORIAL_ROOT。
+    path: ${oc.env:TUTORIAL_ROOT}/local/verl_runtime.py
+    name: compute_score
+
+trainer:
+  use_v1: true
+  v1:
+    trainer_mode: tutorial_sync
+    sampler:
+      sync_refill_failed_groups: false
+  n_gpus_per_node: 1  # 本地默认单卡；多卡时在命令行覆盖 trainer.n_gpus_per_node=N。
+  nnodes: 1
+  logger: [console, swanlab]
+  # 禁用训练前验证和周期验证，评测使用各章的独立入口。
+  val_before_train: false
+  test_freq: -1
+  resume_mode: disable
+  save_freq: -1
+
+# 每个存储单元占 1 个 CPU，控制器和 FSDP 资源池共占 4 个 CPU 槽。
+# 8 核主机使用 4 个存储单元，为控制器和训练进程留出资源。
+transfer_queue:
+  backend:
+    SimpleStorage:
+      num_data_storage_units: 4
+
+tutorial_all_data: false

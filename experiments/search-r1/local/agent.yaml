@@ -1,0 +1,2 @@
+- name: tutorial_search_r1
+  _target_: experiments.search-r1.local.verl_agent.SearchAgentLoop

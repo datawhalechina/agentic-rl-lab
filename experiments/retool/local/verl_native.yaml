@@ -1,0 +1,80 @@
+# 使用 verl 内置的 GRPO 优势估计和 vanilla PPO 损失，保留本章工具 AgentLoop。
+defaults:
+  - verl_base
+  - _self_
+hydra:
+  searchpath:
+    - file://${oc.env:TUTORIAL_ROOT}/local
+    - pkg://verl.trainer.config
+
+data:
+  train_files: ${oc.env:TUTORIAL_ROOT}/experiments/retool/local/data/train.jsonl
+  train_batch_size: 8
+  max_prompt_length: 8192
+  max_response_length: 8192
+  shuffle: false
+algorithm:
+  adv_estimator: grpo
+  # 优势取 r - mean(r)，不除组内标准差。
+  norm_adv_by_std_in_grpo: false
+  rollout_correction:
+    bypass_mode: true
+    rollout_is: null
+    rollout_rs: null
+actor_rollout_ref:
+  model:
+    path: Qwen/Qwen3.5-4B
+    target_modules: '.*language_model.*\.(q_proj|k_proj|v_proj|o_proj|gate_proj|up_proj|down_proj|in_proj_qkv|in_proj_z|in_proj_b|in_proj_a|out_proj)$'
+  actor:
+    ppo_mini_batch_size: ${data.train_batch_size}
+    # 有效 token 的损失求和后，除以全局批样本数。
+    loss_agg_mode: seq-mean-token-sum
+    policy_loss:
+      loss_mode: vanilla
+    # low/high 对应 ratio 区间 [0.8, 1.28]。
+    # clip_ratio_c 设为大值以放宽 dual clip 阈值，并非严格关闭。
+    clip_ratio: 0.2
+    clip_ratio_low: 0.2
+    clip_ratio_high: 0.28
+    clip_ratio_c: 1.0e9
+  rollout:
+    n: 8
+    engine_kwargs:
+      vllm:
+        limit_mm_per_prompt:
+          image: 0
+          video: 0
+    max_model_len: 8192
+    max_num_batched_tokens: 8192
+    agent:
+      num_workers: 1
+      default_agent_loop: tutorial_retool
+      agent_loop_config_path: ${oc.env:TUTORIAL_ROOT}/experiments/retool/local/agent.yaml
+reward:
+  # math_verify 的超时机制需要主线程，评分交给独立进程。
+  num_workers: 1
+  reward_manager:
+    name: remote
+  custom_reward_function:
+    path: ${oc.env:TUTORIAL_ROOT}/experiments/retool/local/verl_agent.py
+    name: compute_score
+trainer:
+  v1:
+    # 原生同步训练器不使用本章的全零优势跳过和 adapter 续训处理。
+    trainer_mode: sync
+  total_epochs: 1
+  total_training_steps: null
+  save_freq: 25
+  project_name: agentic-rl-lab-retool
+  experiment_name: retool-verl-native
+  default_local_dir: ${oc.env:TUTORIAL_ROOT}/outputs/retool-verl-native
+tutorial:
+  sandbox:
+    timeout: 30.0
+    workers: 8
+  rollout:
+    max_code_calls: 4
+    max_assistant_turns: 6
+    max_trajectory_tokens: 8192
+    max_assistant_tokens: 1024
+    max_tool_response_tokens: 512

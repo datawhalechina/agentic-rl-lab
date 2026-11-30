@@ -1,7 +1,7 @@
 [project]
 name = "agentic-rl-lab"
 version = "0.1.0"
-requires-python = ">=3.13"
+requires-python = ">=3.12"
 dependencies = [
     "datasets>=5.0.0",
     "httpx>=0.28.1",
@@ -25,7 +25,8 @@ alfworld = [
 ]
 
 [tool.uv.sources]
-# 本项目本地只做数据与张量处理；训练和采样由远程 PyTRIO 服务执行。
+# 根项目使用 CPU 版 torch，供 PyTRIO 数据处理和固定张量示例使用。
+# 本地 GPU 训练使用 local/ 的独立项目，通过 uv sync --project local 安装 cu130 依赖。
 torch = { index = "pytorch-cpu" }
 torchvision = { index = "pytorch-cpu" }
 

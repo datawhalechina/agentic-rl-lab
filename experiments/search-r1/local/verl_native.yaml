@@ -1,0 +1,77 @@
+# 使用 verl 内置的 GRPO 优势估计和 vanilla PPO 损失，保留本章搜索 AgentLoop。
+defaults:
+  - verl_base
+  - _self_
+hydra:
+  searchpath:
+    - file://${oc.env:TUTORIAL_ROOT}/local
+    - pkg://verl.trainer.config
+
+data:
+  train_files: ${oc.env:TUTORIAL_ROOT}/experiments/search-r1/local/data/train.jsonl
+  train_batch_size: 8
+  max_prompt_length: 8192
+  max_response_length: 8192
+  shuffle: false
+algorithm:
+  adv_estimator: grpo
+  # 优势取 r - mean(r)，不除组内标准差。
+  norm_adv_by_std_in_grpo: false
+  rollout_correction:
+    bypass_mode: true
+    rollout_is: null
+    rollout_rs: null
+actor_rollout_ref:
+  model:
+    path: Qwen/Qwen3.5-4B
+    target_modules: '.*language_model.*\.(q_proj|k_proj|v_proj|o_proj|gate_proj|up_proj|down_proj|in_proj_qkv|in_proj_z|in_proj_b|in_proj_a|out_proj)$'
+  actor:
+    ppo_mini_batch_size: ${data.train_batch_size}
+    # 有效 token 的损失求和后，除以全局批样本数。
+    loss_agg_mode: seq-mean-token-sum
+    policy_loss:
+      loss_mode: vanilla
+    # 用宽裁剪区间近似本章不裁剪的目标，ratio 超出上界时仍会裁剪。
+    # dual clip 阈值也设为大值，并非严格关闭。
+    clip_ratio: 0.2
+    clip_ratio_low: 1.0e9
+    clip_ratio_high: 1.0e9
+    clip_ratio_c: 1.0e9
+  rollout:
+    n: 8
+    engine_kwargs:
+      vllm:
+        limit_mm_per_prompt:
+          image: 0
+          video: 0
+    max_model_len: 8192
+    max_num_batched_tokens: 8192
+    agent:
+      num_workers: 1
+      default_agent_loop: tutorial_search_r1
+      agent_loop_config_path: ${oc.env:TUTORIAL_ROOT}/experiments/search-r1/local/agent.yaml
+reward:
+  custom_reward_function:
+    path: null
+trainer:
+  v1:
+    # 原生 sync 不使用本章的全零优势组跳过逻辑。
+    trainer_mode: sync
+  total_epochs: 1
+  total_training_steps: null
+  save_freq: 50
+  project_name: agentic-rl-lab-search-r1
+  experiment_name: search-r1-verl-native
+  default_local_dir: ${oc.env:TUTORIAL_ROOT}/outputs/search-r1-verl-native
+tutorial:
+  search:
+    backend: deepseek
+    count: 3
+    timeout: null
+  rollout:
+    max_search_calls: 4
+    max_assistant_turns: 6
+    max_trajectory_tokens: 8192
+    max_assistant_tokens: 1024
+    max_tool_response_tokens: 1024
+    search_concurrency: null

@@ -1,0 +1,2 @@
+- name: tutorial_spec_o3
+  _target_: experiments.spec-o3.local.verl_agent.SpectrumAgentLoop

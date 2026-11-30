@@ -1,0 +1,77 @@
+# 使用 verl 内置的 DAPO 组过滤、非对称裁剪、token 平均损失和超长惩罚。
+defaults:
+  - verl_base
+  - _self_
+hydra:
+  searchpath:
+    - file://${oc.env:TUTORIAL_ROOT}/local
+    - pkg://verl.trainer.config
+
+data:
+  train_files: ${oc.env:TUTORIAL_ROOT}/experiments/dapo/local/data/train.jsonl
+  # 每步 4 题，每题的采样数由 rollout.n 决定。
+  train_batch_size: 4
+  max_prompt_length: 512
+  max_response_length: 4096
+  shuffle: false  # 题序已由 prepare_verl.py 按 --seed 42 打乱
+algorithm:
+  adv_estimator: grpo
+  # 组内奖励减均值后，除以样本标准差加 1e-6。
+  norm_adv_by_std_in_grpo: true
+  filter_groups:
+    enable: true
+    metric: acc
+    # V1 ReplayBuffer 忽略此上限，持续补采直到凑够 train_batch_size。
+    max_num_gen_batches: 2
+  rollout_correction:
+    bypass_mode: true
+actor_rollout_ref:
+  model:
+    path: Qwen/Qwen3.5-4B
+    target_modules: '.*language_model.*\.(q_proj|k_proj|v_proj|o_proj|gate_proj|up_proj|down_proj|in_proj_qkv|in_proj_z|in_proj_b|in_proj_a|out_proj)$'
+  actor:
+    ppo_mini_batch_size: ${data.train_batch_size}
+    # 按有效生成 token 求均值。
+    loss_agg_mode: token-mean
+    policy_loss:
+      loss_mode: vanilla
+    # vanilla 的 low/high 是相对 1 的裁剪宽度，对应 ratio 区间 [0.8, 1.28]。
+    # clip_ratio_c 设为大值以放宽 dual clip 阈值，并非严格关闭。
+    clip_ratio: 0.2
+    clip_ratio_low: 0.2
+    clip_ratio_high: 0.28
+    clip_ratio_c: 1.0e9
+    optim:
+      lr: 4.0e-5
+      betas: [0.9, 0.95]
+  rollout:
+    n: 8
+    # 总长度预算包含最多 512 个 prompt token 和 4096 个生成 token。
+    max_model_len: 4608
+    max_num_batched_tokens: 4608
+reward:
+  # 原生 DAPO 奖励管理器：math_dapo 规则分（±1）+ 软超长惩罚。
+  reward_manager:
+    name: dapo
+  # dapo 管理器自带评分函数，不使用不支持 math_dapo 的公共评分函数。
+  custom_reward_function:
+    path: null
+  reward_kwargs:
+    max_resp_len: 4096
+    overlong_buffer_cfg:
+      # 生成长度超过 3072 后线性扣分，在 4096 处扣 1 分。
+      enable: true
+      len: 1024
+      penalty_factor: 1.0
+      log: true
+trainer:
+  v1:
+    # 使用 verl 内置同步训练器。
+    trainer_mode: sync
+  total_epochs: 1
+  # 步数由命令行给 trainer.total_training_steps=N。
+  total_training_steps: null
+  save_freq: 25
+  project_name: agentic-rl-lab-dapo
+  experiment_name: dapo-verl-native
+  default_local_dir: ${oc.env:TUTORIAL_ROOT}/outputs/dapo-verl-native

@@ -313,14 +313,16 @@ async def teacher_completion_logprobs_async(
 ) -> list[float]:
     """受并发限制地计算 Teacher 对 Student completion 的逐 token logprob。"""
     # Teacher 必须在特权 prompt 下评估 Student 已经生成的同一条轨迹。
-    all_ids = teacher_prompt_ids + completion_ids
+    prompt = trio.ModelInput.from_ints(teacher_prompt_ids + completion_ids)
+    completion_start = len(teacher_prompt_ids)
     # Student 采样和 Teacher 打分共享信号量，避免同时提交过多远程请求。
     async with semaphore:
-        all_logprobs = await teacher_client.compute_logprobs_async(
-            trio.ModelInput.from_ints(all_ids)
-        )
-    # prompt 区间不参与 OPSD，只保留 completion token 对应的 Teacher logprob。
-    completion_logprobs = all_logprobs[len(teacher_prompt_ids) :]
+        local_score = getattr(teacher_client, "completion_logprobs_async", None)
+        if callable(local_score):
+            completion_logprobs = await local_score(prompt, completion_start)
+        else:
+            # PyTRIO SamplingClient only exposes full prompt logprobs.
+            completion_logprobs = (await teacher_client.compute_logprobs_async(prompt))[completion_start:]
     if len(completion_logprobs) != len(completion_ids):
         raise ValueError(
             "Teacher token/logprob 长度不一致："

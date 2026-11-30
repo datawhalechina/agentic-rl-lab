@@ -1,0 +1,46 @@
+# TUTORIAL_ROOT 由 train_ppo.sh 导出，用于查找公共配置和训练数据。
+defaults:
+  - verl_base
+  - _self_
+
+hydra:
+  searchpath:
+    - file://${oc.env:TUTORIAL_ROOT}/local
+    - pkg://verl.trainer.config
+
+data:
+  train_files: ${oc.env:TUTORIAL_ROOT}/experiments/grpo/local/data/train.jsonl
+  train_batch_size: 4
+  max_prompt_length: 2048
+  max_response_length: 1024
+
+algorithm:
+  adv_estimator: tutorial_grpo
+
+actor_rollout_ref:
+  rollout:
+    n: 4
+    engine_kwargs:
+      vllm:
+        limit_mm_per_prompt:
+          image: 0
+          video: 0
+    agent:
+      default_agent_loop: tutorial_single_turn
+  actor:
+    ppo_mini_batch_size: ${data.train_batch_size}
+    # 分母为整轮非零优势回答的有效生成 token 数。
+    loss_agg_mode: token-mean
+    policy_loss:
+      loss_mode: tutorial_grpo_is
+    # clip_ratio 只由 tutorial_grpo_ppo 使用。
+    clip_ratio: 0.2
+    clip_ratio_low: 0.0
+    clip_ratio_high: 4.0
+
+trainer:
+  total_training_steps: 10
+  save_freq: 10
+  project_name: null  # 由数据里的 source_script 选择 agentic-rl-lab-grpo / -grpo-tashan。
+  experiment_name: grpo-verl
+  default_local_dir: ${oc.env:TUTORIAL_ROOT}/outputs/grpo-verl
