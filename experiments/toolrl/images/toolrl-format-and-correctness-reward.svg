@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="1310" viewBox="0 0 1560 1310">
+  <defs>
+    <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" orient="auto-start-reverse">
+      <path d="M1,1 L10,6 L1,11" fill="none" stroke="#1e1e24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrow-indigo" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" orient="auto-start-reverse">
+      <path d="M1,1 L10,6 L1,11" fill="none" stroke="#5b5bd6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      text { font-family: 'Comic Sans MS', 'Segoe Print', sans-serif; font-style: italic; fill: #1e1e24; }
+      .title { font-size: 40px; }
+      .subtitle { font-size: 18px; fill: #6b6b7b; }
+      .stage { font-size: 23px; fill: #5b5bd6; letter-spacing: 0.5px; }
+      .big { font-size: 31px; }
+      .mid { font-size: 23px; }
+      .code { font-size: 18px; font-style: normal; fill: #3a3a48; }
+      .code-muted { font-size: 18px; font-style: normal; fill: #9a9aa8; }
+      .sub { font-size: 17px; fill: #55556b; }
+      .accent { font-size: 17px; fill: #4f6cf0; }
+      .note { font-size: 17px; fill: #55557a; }
+      .muted { font-size: 16px; fill: #6b6b7b; }
+      .head { font-size: 19px; fill: #1e1e24; }
+      .score { font-size: 27px; font-style: normal; fill: #1e1e24; }
+      .good { fill: #5b5bd6; }
+      .bad { fill: #c9545d; }
+      .line { stroke: #1e1e24; stroke-width: 2; fill: none; }
+      .dash { stroke: #5b5bd6; stroke-width: 2; stroke-dasharray: 10 8; fill: none; }
+      .box { fill: #f0f0fd; stroke: #5b5bd6; stroke-width: 2.5; }
+      .box-gt { fill: #eef4ff; stroke: #7aa2f7; stroke-width: 2; }
+      .box-bad { fill: #fdf2f2; stroke: #d98a90; stroke-width: 2; }
+      .box-plain { fill: #f8f8fa; stroke: #c8c8d0; stroke-width: 2; }
+      .sep { stroke: #e2e2ea; stroke-width: 1.5; }
+    </style>
+  </defs>
+  <rect width="1560" height="1310" fill="#ffffff"/>
+  <text x="64" y="72" class="title">ToolRL · Format and Correctness Reward</text>
+  <text x="66" y="114" class="subtitle">R = R_format + R_correct ∈ [−3, 4] · only the &lt;tool_call&gt; content is scored</text>
+  <g transform="translate(0,-540)">
+  <text x="64" y="732" class="stage">FORMAT REWARD   R_format ∈ {0, 1}</text>
+
+  <!-- Ground truth -->
+  <rect x="90" y="770" width="410" height="134" rx="16" class="box-gt"/>
+  <text x="116" y="808" class="head">Ground Truth</text>
+  <text x="116" y="846" class="code">&lt;think&gt; … &lt;/think&gt;</text>
+  <text x="116" y="878" class="code">&lt;tool_call&gt; {…} &lt;/tool_call&gt;</text>
+  <text x="295" y="946" class="muted" text-anchor="middle">decides which tags are required</text>
+
+  <!-- Rollout A -->
+  <rect x="575" y="770" width="410" height="134" rx="16" class="box"/>
+  <text x="601" y="808" class="head">Rollout A</text>
+  <text x="601" y="846" class="code">&lt;think&gt; … &lt;/think&gt;</text>
+  <text x="601" y="878" class="code">&lt;tool_call&gt; {…} &lt;/tool_call&gt;</text>
+  <text x="780" y="950" class="score good" text-anchor="middle">✓  1</text>
+
+  <!-- Rollout B -->
+  <rect x="1060" y="770" width="410" height="134" rx="16" class="box-bad"/>
+  <text x="1086" y="808" class="head">Rollout B</text>
+  <text x="1086" y="846" class="code">&lt;think&gt; … &lt;/think&gt;</text>
+  <text x="1086" y="878" class="code">&lt;response&gt; … &lt;/response&gt;</text>
+  <text x="1265" y="950" class="score bad" text-anchor="middle">✗  0</text>
+
+  <text x="780" y="1000" class="note" text-anchor="middle">tag pattern must match the ground truth exactly  ·  regex anchored with ^ … $  ·  one \n after &lt;/think&gt;</text>
+
+  <line x1="64" y1="1040" x2="1496" y2="1040" class="sep"/>
+
+  <!-- ===================== STAGE 3 ===================== -->
+  <text x="64" y="1100" class="stage">CORRECTNESS REWARD   R_correct ∈ [−3, 3]</text>
+  <text x="66" y="1142" class="sub">&lt;user&gt;  Is flying from ORD to LAX cheaper than flying to SFO?</text>
+
+  <!-- Ground truth calls -->
+  <rect x="90" y="1166" width="1380" height="80" rx="16" class="box-gt"/>
+  <text x="116" y="1214" class="head">Ground Truth</text>
+  <text x="330" y="1214" class="code">Tool 1:  Get_Price {loc_1: ORD, loc_2: SFO}</text>
+  <text x="880" y="1214" class="code">Tool 2:  Get_Price {loc_1: ORD, loc_2: LAX}</text>
+
+  <!-- column headers -->
+  <text x="715" y="1300" class="head" text-anchor="middle">Tool Name</text>
+  <text x="715" y="1324" class="muted" text-anchor="middle">Jaccard · max 1</text>
+  <text x="950" y="1300" class="head" text-anchor="middle">Param Name</text>
+  <text x="950" y="1324" class="muted" text-anchor="middle">Jaccard per call · max 2</text>
+  <text x="1180" y="1300" class="head" text-anchor="middle">Param Value</text>
+  <text x="1180" y="1324" class="muted" text-anchor="middle">exact match · max 4</text>
+  <text x="1385" y="1300" class="head" text-anchor="middle">R_correct</text>
+
+  <!-- Row 1 -->
+  <rect x="90" y="1346" width="470" height="124" rx="16" class="box"/>
+  <text x="116" y="1384" class="head">Rollout 1</text>
+  <text x="116" y="1418" class="code">Get_Price {loc_1: ORD, loc_2: SFO}</text>
+  <text x="116" y="1448" class="code">Get_Price {loc_2: LAX}</text>
+
+  <text x="715" y="1408" class="score" text-anchor="middle">1.0</text>
+  <text x="715" y="1440" class="muted" text-anchor="middle">2 / 2</text>
+  <text x="950" y="1408" class="score" text-anchor="middle">1.5</text>
+  <text x="950" y="1440" class="muted" text-anchor="middle">2/2 + 1/2  (loc_1 missing)</text>
+  <text x="1180" y="1408" class="score" text-anchor="middle">3</text>
+  <text x="1180" y="1440" class="muted" text-anchor="middle">2 + 1</text>
+  <text x="1385" y="1408" class="score good" text-anchor="middle">+1.71</text>
+  <text x="1385" y="1440" class="muted" text-anchor="middle">5.5 / 7</text>
+
+  <!-- Row 2 -->
+  <rect x="90" y="1494" width="470" height="124" rx="16" class="box-bad"/>
+  <text x="116" y="1532" class="head">Rollout 2</text>
+  <text x="116" y="1566" class="code">Get_Flight {from: ORD, to: SFO}</text>
+  <text x="116" y="1596" class="code">Get_Price {loc_1: ORD, loc_2: LAX}</text>
+
+  <text x="715" y="1556" class="score" text-anchor="middle">0.33</text>
+  <text x="715" y="1588" class="muted" text-anchor="middle">1 / 3  (Get_Flight wrong)</text>
+  <text x="950" y="1556" class="score" text-anchor="middle">1.0</text>
+  <text x="950" y="1588" class="muted" text-anchor="middle">2/2 + 0</text>
+  <text x="1180" y="1556" class="score" text-anchor="middle">1</text>
+  <text x="1180" y="1588" class="muted" text-anchor="middle">1 + 0  (SFO ≠ LAX)</text>
+  <text x="1385" y="1556" class="score bad" text-anchor="middle">−1.00</text>
+  <text x="1385" y="1588" class="muted" text-anchor="middle">2.33 / 7</text>
+
+  <!-- formula and notes -->
+  <text x="780" y="1676" class="mid" text-anchor="middle">R_correct = 6 · (r_name + r_param + r_value) / S_max − 3,    S_max = 1 + 2 + 4 = 7</text>
+  <text x="780" y="1722" class="note" text-anchor="middle">calls are paired greedily by tool name, in ground-truth order: in Rollout 2, Tool 1 (SFO) takes the only Get_Price call,</text>
+  <text x="780" y="1748" class="note" text-anchor="middle">so the LAX call is compared against SFO and Tool 2 gets nothing  ·  the paper's figure pairs it with Tool 2 instead (0 + 2)</text>
+
+  <text x="780" y="1800" class="muted" text-anchor="middle">only &lt;tool_call&gt; content is compared  ·  &lt;think&gt; and &lt;response&gt; text never enter the reward</text>
+  </g>
+</svg>
