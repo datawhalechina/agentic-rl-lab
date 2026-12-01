@@ -1,0 +1,70 @@
+# 使用 verl 内置的 GRPO 优势估计和 vanilla PPO 损失，保留本章多轮 AgentLoop。
+defaults:
+  - verl_base
+  - _self_
+hydra:
+  searchpath:
+    - file://${oc.env:TUTORIAL_ROOT}/local
+    - pkg://verl.trainer.config
+
+data:
+  train_files: ${oc.env:TUTORIAL_ROOT}/experiments/spec-o3/local/data/train.jsonl
+  train_batch_size: 8
+  max_prompt_length: 16384
+  max_response_length: 16384
+  shuffle: false
+algorithm:
+  adv_estimator: grpo
+  # 组内奖励减均值后，除以样本标准差加 1e-6。
+  norm_adv_by_std_in_grpo: true
+  rollout_correction:
+    bypass_mode: true
+    rollout_is: null
+    rollout_rs: null
+actor_rollout_ref:
+  model:
+    lora_adapter_path: null
+    target_modules: '.*language_model.*\.(q_proj|k_proj|v_proj|o_proj|gate_proj|up_proj|down_proj|in_proj_qkv|in_proj_z|in_proj_b|in_proj_a|out_proj)$'
+  actor:
+    strategy: fsdp2
+    ppo_mini_batch_size: ${data.train_batch_size}
+    # 按全局批有效 token 数归一化，乘 dp_size 抵消秩间梯度平均。
+    loss_agg_mode: token-mean
+    policy_loss:
+      loss_mode: vanilla
+    # ratio 使用对称裁剪宽度 0.2。
+    # clip_ratio_c 设为大值以放宽 dual clip 阈值，并非严格关闭。
+    clip_ratio: 0.2
+    clip_ratio_low: 0.2
+    clip_ratio_high: 0.2
+    clip_ratio_c: 1.0e9
+    optim:
+      lr: 1.0e-6
+  rollout:
+    n: 8
+    max_model_len: 16384
+    max_num_batched_tokens: 16384
+    agent:
+      default_agent_loop: tutorial_spec_o3
+      agent_loop_config_path: ${oc.env:TUTORIAL_ROOT}/experiments/spec-o3/local/agent.yaml
+reward:
+  custom_reward_function:
+    path: null
+trainer:
+  v1:
+    # 原生 sync 不装载 initial_optimizer_state，也不跳过全零优势组。
+    trainer_mode: sync
+  total_epochs: 1
+  total_training_steps: null
+  save_freq: 100
+  project_name: agentic-rl-lab-spec-o3
+  experiment_name: spec-o3-verl-native
+  default_local_dir: ${oc.env:TUTORIAL_ROOT}/outputs/spec-o3-verl-native
+tutorial:
+  initial_optimizer_state: null
+  model_revision: null  # 继承 adapter 的版本；从基座开始训练时使用 main。
+  format_penalty: 0.2
+  rollout:
+    max_turns: 8
+    max_tokens: 2048
+    max_seq_len: 16384

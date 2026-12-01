@@ -279,11 +279,14 @@ def teacher_completion_logprobs(
     completion_ids: list[int],
 ) -> list[float]:
     """计算 Teacher 对 Student 实际 completion 的逐 token logprob。"""
-    all_ids = teacher_prompt_ids + completion_ids
-    all_logprobs = teacher_client.compute_logprobs(
-        trio.ModelInput.from_ints(all_ids)
-    ).result()
-    completion_logprobs = all_logprobs[len(teacher_prompt_ids) :]
+    prompt = trio.ModelInput.from_ints(teacher_prompt_ids + completion_ids)
+    completion_start = len(teacher_prompt_ids)
+    local_score = getattr(teacher_client, "completion_logprobs", None)
+    if callable(local_score):
+        completion_logprobs = local_score(prompt, completion_start).result()
+    else:
+        # PyTRIO SamplingClient only exposes full prompt logprobs.
+        completion_logprobs = teacher_client.compute_logprobs(prompt).result()[completion_start:]
     if len(completion_logprobs) != len(completion_ids):
         raise ValueError(
             "Teacher token/logprob 长度不一致："

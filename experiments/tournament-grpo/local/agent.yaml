@@ -1,0 +1,2 @@
+- name: tutorial_tournament_grpo
+  _target_: experiments.tournament-grpo.local.verl_agent.TournamentAgentLoop

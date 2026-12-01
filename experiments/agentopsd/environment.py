@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 from threading import RLock
 from typing import Any
@@ -95,9 +96,10 @@ def _create_textworld_batch(
         won=True,
         admissible_commands=True,
     )
+    # TextWorld 为每条分支调用 wrapper；传入构造器，避免同进程分支共享状态。
     wrappers = [
         _textworld_eval_scope_compatibility,
-        AlfredDemangler(shuffle=False),
+        partial(AlfredDemangler, shuffle=False),
         AlfredInfos,
     ]
     env_id = textworld.gym.register_games(

@@ -1,0 +1,55 @@
+# 使用 verl 内置的 GRPO 优势估计和 vanilla PPO 损失。
+defaults:
+  - verl_base
+  - _self_
+
+hydra:
+  searchpath:
+    - file://${oc.env:TUTORIAL_ROOT}/local
+    - pkg://verl.trainer.config
+
+data:
+  train_files: ${oc.env:TUTORIAL_ROOT}/experiments/grpo/local/data/train.jsonl
+  train_batch_size: 4
+  max_prompt_length: 2048
+  max_response_length: 1024
+
+algorithm:
+  adv_estimator: grpo
+  # 优势取 r - mean(r)，不除组内标准差。
+  norm_adv_by_std_in_grpo: false
+
+actor_rollout_ref:
+  rollout:
+    n: 4
+    engine_kwargs:
+      vllm:
+        limit_mm_per_prompt:
+          image: 0
+          video: 0
+    # 本章 AgentLoop 按 source_script 构造 prompt 和停止符。
+    # local/verl_trainer.py 导入并注册该 AgentLoop。
+    agent:
+      default_agent_loop: tutorial_single_turn
+  actor:
+    ppo_mini_batch_size: ${data.train_batch_size}
+    # 分母为 response_mask 内的生成 token 数。
+    loss_agg_mode: token-mean
+    policy_loss:
+      loss_mode: vanilla
+    # vanilla 使用相对 1 的对称裁剪宽度 0.2。
+    clip_ratio: 0.2
+    clip_ratio_low: 0.2
+    clip_ratio_high: 0.2
+    # 放宽 dual clip 阈值，并非严格关闭。
+    clip_ratio_c: 1.0e9
+
+trainer:
+  v1:
+    # 原生 sync 不跳过整轮零优势的更新。
+    trainer_mode: sync
+  total_training_steps: 10
+  save_freq: 10
+  project_name: null  # 由数据里的 source_script 选择 agentic-rl-lab-grpo / -grpo-tashan。
+  experiment_name: grpo-verl-native
+  default_local_dir: ${oc.env:TUTORIAL_ROOT}/outputs/grpo-verl-native
