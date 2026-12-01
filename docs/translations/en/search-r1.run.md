@@ -24,6 +24,12 @@ DEEPSEEK_API_KEY=your_deepseek_api_key
 
 Wikipedia search does not require an API key. The client uses the English Wikimedia Action API with a default concurrency of 3, following its published limits.
 
+The optional Keenable backend (`--search-backend keenable`) searches the whole web and returns the titles, `snippet` excerpts (truncated to 1,200 characters), source domains and URLs of the top N pages. Only the search query and an `X-Keenable-Title: agentic-rl-lab` header are sent. Note: with or without a key, requests are logged under Keenable's default policy; only the enterprise zero-data-retention (ZDR) offering differs. See the [data privacy notice](https://docs.keenable.ai/data-privacy) for details.
+
+- Without `KEENABLE_API_KEY`, calls go to the keyless endpoint, limited to 10 requests/second and 1,000/hour per IP ([rate limits](https://docs.keenable.ai/rate-limits.md)). The fixed 70-question evaluation needs at most about 280 searches, which fits within the quota; training needs up to about 256 searches per step and exhausts the hourly quota within a few steps, so `train.py` prints a warning.
+- For a full training run, set `KEENABLE_API_KEY` in `experiments/search-r1/.env`.
+- The client caps the start rate of all concurrent requests at about 9/second; 429 responses are retried with backoff according to `Retry-After`, and a `Retry-After` above 30 seconds returns the error to the model directly instead of stalling the rollout.
+
 ## 2. Start training
 
 DeepSeek Search backend:
@@ -84,4 +90,4 @@ uv run python experiments/search-r1/eval.py \
     --output experiments/search-r1/eval_result/eval_results_rl_step_20_deepseek_api.jsonl
 ```
 
-For Wikipedia, use `--search-backend wikipedia --search-concurrency 3 --search-timeout 15` in both commands. Base and checkpoint must use identical backends, excerpt fields and search settings. Historical Evidence results and new official Search API results come from different environments and must not be combined as a single comparison.
+For Wikipedia, use `--search-backend wikipedia --search-concurrency 3 --search-timeout 15` in both commands; for Keenable, use `--search-backend keenable --search-concurrency 8 --search-timeout 30`, and the summary records the endpoint actually used (keyless or keyed) and `search_count`. Base and checkpoint must use identical backends, excerpt fields and search settings. Historical Evidence results and new official Search API results come from different environments and must not be combined as a single comparison.
