@@ -77,8 +77,8 @@ The project has two learning paths. Pick one based on the hardware you have:
 
 | Path | What you need | Best for | Entry point |
 | --- | --- | --- | --- |
-| Cloud PyTRIO | Only the Python dependencies, no GPU | Understanding the algorithms and running full training | [Setup and core concepts](./experiments/getting-started/readme.md) |
-| Local GPU | NVIDIA GPUs as required by each chapter (GRPO tested on one A100 80 GB) | Watching every tensor operation and editing code for experiments | [Local environment](./local/README.md) |
+| Cloud PyTRIO | Only the Python dependencies, no GPU | Focusing on reinforcement learning principles, reward and loss design, and training experiments | [Setup and core concepts](./experiments/getting-started/readme.md) |
+| Local GPU | NVIDIA GPUs as required by each chapter (GRPO tested on one A100 80 GB) | Exploring training implementations in PyTorch and verl, using breakpoints to inspect tensors, gradients, and parameter updates | [Local environment](./local/README.md) |
 
 ### Path 1: Cloud PyTRIO (no GPU)
 

@@ -78,8 +78,8 @@
 
 | 路径 | 需要什么 | 适合 | 入口 |
 | --- | --- | --- | --- |
-| 云端 PyTRIO | 只装依赖，不需要 GPU | 先理解算法、跑完整训练 | [环境配置与基础概念](./experiments/getting-started/readme.md) |
-| 本地 GPU | 按章节准备 NVIDIA 显卡（GRPO 已实测单张 A100 80 GB） | 想看清每一步张量运算、改代码做实验 | [本地运行环境](./local/README.md) |
+| 云端 PyTRIO | 只装依赖，不需要 GPU | 希望专注强化学习算法原理、奖励与损失设计，完成训练实验 | [环境配置与基础概念](./experiments/getting-started/readme.md) |
+| 本地 GPU | 按章节准备 NVIDIA 显卡（GRPO 已实测单张 A100 80 GB） | 希望深入 PyTorch、verl 的训练实现，通过断点调试检查张量、梯度和参数更新 | [本地运行环境](./local/README.md) |
 
 ### 路径一：云端 PyTRIO（不需要 GPU）
 
