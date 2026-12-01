@@ -93,7 +93,7 @@ def metrics(args, rows, rollouts, step, elapsed):
 
 
 def checkpoint_log(paths, step):
-    """返回检查点步数和状态、采样权重路径。"""
+    """返回 checkpoint 步数和状态、采样权重路径。"""
     return {
         "checkpoint/step": step,
         "checkpoint/state_path": paths["state"],

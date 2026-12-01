@@ -497,7 +497,7 @@ def register_tool_trainer(chapter, *, actor_worker_cls=None):
                         self.role_worker_mapping[role] = ray.remote(actor_worker_cls)
 
         def on_init_end(self):
-            """按需加载阶段优化器检查点，再执行父类初始化回调。"""
+            """按需加载阶段优化器 checkpoint，再执行父类初始化回调。"""
             initial_state = self.config.tutorial.get("initial_optimizer_state")
             if initial_state:
                 if self.config.trainer.resume_mode != "disable":
@@ -510,7 +510,7 @@ def register_tool_trainer(chapter, *, actor_worker_cls=None):
             super().on_init_end()
 
         def on_step_end(self):
-            """按章节和保存频率写入轨迹或检查点，再执行父类回调。"""
+            """按章节和保存频率写入轨迹或 checkpoint，再执行父类回调。"""
             if chapter in {"search-r1", "retool"} and (
                 self.global_steps == self.total_training_steps
                 and self.config.trainer.save_freq <= 0

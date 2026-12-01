@@ -44,7 +44,7 @@ NPROC_PER_NODE=1 uv run --project local bash experiments/dapo/local/run_verl.sh 
   --swanlab-mode online --output-dir outputs/dapo-verl-step10
 ```
 
-正常结束时，脚本将检查点写到 `outputs/dapo-verl-step10/final/actor/`，并在其中导出 `adapter/`。
+正常结束时，脚本将 checkpoint 写到 `outputs/dapo-verl-step10/final/actor/`，并在其中导出 `adapter/`。
 
 ### 2.3 补采与保存
 

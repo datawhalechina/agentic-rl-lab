@@ -60,11 +60,11 @@ uv run --project local python experiments/tournament-grpo/local/train_torch.py \
   --swanlab-mode online --run-name tournament-grpo-20step
 ```
 
-输出在 `experiments/tournament-grpo/outputs/tournament-grpo-20step/`。脚本逐步写入 `train.jsonl` 和 `judge.jsonl`，在第 1、10、20 步写出轨迹，在第 10、20 步保存 `checkpoint-step-<N>.json` 和对应的适配器目录。若重新从头训练，换一个运行名和输出目录，避免向旧日志追加或撞上已有检查点。
+输出在 `experiments/tournament-grpo/outputs/tournament-grpo-20step/`。脚本逐步写入 `train.jsonl` 和 `judge.jsonl`，在第 1、10、20 步写出轨迹，在第 10、20 步保存 `checkpoint-step-<N>.json` 和对应的适配器目录。若重新从头训练，换一个运行名和输出目录，避免向旧日志追加或撞上已有 checkpoint。
 
 ### 4.1 从第 10 步继续到第 20 步
 
-如果第 10 步已保存、原训练中断且尚未完成第 20 步，修好故障后可用下面的命令续训。保留检查点 JSON 和 `sampler_path` 指向的目录，其中 `training_state.pt` 保存优化器和累计步数。保持基座及版本、数据及顺序、每步题数、分组、种子和训练裁判不变。请在原仓库根目录执行，不要用新的 `--revision` 覆盖适配器版本。
+如果第 10 步已保存、原训练中断且尚未完成第 20 步，修好故障后可用下面的命令续训。保留 checkpoint JSON 和 `sampler_path` 指向的目录，其中 `training_state.pt` 保存优化器和累计步数。保持基座及版本、数据及顺序、每步题数、分组、种子和训练裁判不变。请在原仓库根目录执行，不要用新的 `--revision` 覆盖适配器版本。
 
 ```bash
 uv run --project local python experiments/tournament-grpo/local/train_torch.py \
@@ -74,7 +74,7 @@ uv run --project local python experiments/tournament-grpo/local/train_torch.py \
   --swanlab-mode online --run-name tournament-grpo-20step-resumed
 ```
 
-`--max-steps` 是累计目标。续训的第 20 步检查点保存在 `experiments/tournament-grpo/outputs/tournament-grpo-20step-resumed/`，第 5 步两条检查点命令都要改用这个目录。
+`--max-steps` 是累计目标。续训的第 20 步 checkpoint 保存在 `experiments/tournament-grpo/outputs/tournament-grpo-20step-resumed/`，第 5 步两条 checkpoint 命令都要改用这个目录。
 
 ## 5. 评测 Deep Research Bench
 
@@ -114,7 +114,7 @@ uv run --project local python experiments/tournament-grpo/local/eval_torch.py sc
 
 训练曲线见 SwanLab 的 `tournament-grpo` 项目。Torch 训练还将 SwanLab 日志写入本次训练目录下的 `swanlog/`。先看 `reward/*` 和 `rollout/*`，指标含义见[算法讲解](../readme.md)第 7 节。
 
-评测默认在 `experiments/tournament-grpo/outputs/drb/` 下按基座和权重分目录。基座结果在 `Qwen--Qwen3.5-4B/base/`；检查点的权重子目录名由 `sampler_path` 转换而来。生成写出 `trajectories.jsonl`、`articles.jsonl` 和 `generation-summary.json`。评分在权重子目录下的 `race/deepseek-flash/` 保存 `race-results.jsonl` 和 `race-summary.json`。比较时先核对 `race/questions`，再看 `race/overall_score` 和各维度得分。
+评测默认在 `experiments/tournament-grpo/outputs/drb/` 下按基座和权重分目录。基座结果在 `Qwen--Qwen3.5-4B/base/`；checkpoint 的权重子目录名由 `sampler_path` 转换而来。生成写出 `trajectories.jsonl`、`articles.jsonl` 和 `generation-summary.json`。评分在权重子目录下的 `race/deepseek-flash/` 保存 `race-results.jsonl` 和 `race-summary.json`。比较时先核对 `race/questions`，再看 `race/overall_score` 和各维度得分。
 
 ## 7. 附录：可选操作
 
@@ -145,11 +145,11 @@ SWANLAB_MODE=online uv run --project local bash experiments/tournament-grpo/loca
 
 训练命令保存完整模型分片，供评测脚本导出基座和适配器。磁盘须容纳每次保存的分片及评测时导出的模型。重跑时另设训练目录，避免复用旧导出。
 
-verl 用单卡 FSDP2 训练、用 vLLM 采样。检查点在 `outputs/tournament-grpo-verl/global_step_<N>/actor/`，SwanLab 日志在同一训练目录下的 `swanlog/`。verl 默认不续训。第 4 步的 `--resume` 只读取 PyTorch 的检查点 JSON。若要对照 verl 自带的 GRPO 和 vanilla PPO，在训练命令前再加 `CONFIG_NAME=verl_native SWANLAB_LOG_DIR="$PWD/outputs/tournament-grpo-verl-native/swanlog"`。此配置仍使用本章的训练裁判，检查点在 `outputs/tournament-grpo-verl-native/global_step_<N>/actor/`。
+verl 用单卡 FSDP2 训练、用 vLLM 采样。checkpoint 在 `outputs/tournament-grpo-verl/global_step_<N>/actor/`，SwanLab 日志在同一训练目录下的 `swanlog/`。verl 默认不续训。第 4 步的 `--resume` 只读取 PyTorch 的 checkpoint JSON。若要对照 verl 自带的 GRPO 和 vanilla PPO，在训练命令前再加 `CONFIG_NAME=verl_native SWANLAB_LOG_DIR="$PWD/outputs/tournament-grpo-verl-native/swanlog"`。此配置仍使用本章的训练裁判，checkpoint 在 `outputs/tournament-grpo-verl-native/global_step_<N>/actor/`。
 
 ### 7.3 评测 verl 的第 20 步
 
-使用 `actor` 目录，不使用 PyTorch 检查点 JSON。脚本在需要时先导出权重，再调用同一个评测入口。
+使用 `actor` 目录，不使用 PyTorch checkpoint JSON。脚本在需要时先导出权重，再调用同一个评测入口。
 
 ```bash
 uv run --project local bash experiments/tournament-grpo/local/eval_verl.sh \

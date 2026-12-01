@@ -109,7 +109,7 @@ def training_batch(items, preset, worker):
 
 
 def main(args):
-    """启动分布式 worker，组织采样、训练和检查点保存。"""
+    """启动分布式 worker，组织采样、训练和 checkpoint 保存。"""
     chapter = source()
     preset = chapter.preset_for(args.algorithm)
     cursor, size = make_cursor(args)

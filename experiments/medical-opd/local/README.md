@@ -88,11 +88,11 @@ SFT_ADAPTER=outputs/medical-sft-verl/epoch003/adapter NPROC_PER_NODE=1 TEACHER_D
   --learning-rate 4e-5 --save-every-steps 300 --swanlab-mode online
 ```
 
-最终检查点分别在 `outputs/medical-opd-torch/step000300` 和 `outputs/medical-opd-verl/step000300`。用 `save/step000300_weights_path` 日志字段确认评测路径。PyTorch 的检查点目录可直接用于评测。verl 使用其中的 `adapter/` 评测。
+最终 checkpoint 分别在 `outputs/medical-opd-torch/step000300` 和 `outputs/medical-opd-verl/step000300`。用 `save/step000300_weights_path` 日志字段确认评测路径。PyTorch 的 checkpoint 目录可直接用于评测。verl 使用其中的 `adapter/` 评测。
 
 ### 2.3 SAR-OPD：用 C-Eval 继续训练
 
-将 `STUDENT_STATE` 设为医疗 OPD 检查点目录。verl 不用在这里加 `/adapter`。本地入口只接续学生权重，重新初始化优化器，并在首次更新前将初始检查点保存为 `source-copy`。下面的命令用同一基座关闭学生适配器来打分。如果学生使用本地快照，请把 `--teacher-base-model` 改为同一路径，以免加载另一份教师。
+将 `STUDENT_STATE` 设为医疗 OPD checkpoint 目录。verl 不用在这里加 `/adapter`。本地入口只接续学生权重，重新初始化优化器，并在首次更新前将初始 checkpoint 保存为 `source-copy`。下面的命令用同一基座关闭学生适配器来打分。如果学生使用本地快照，请把 `--teacher-base-model` 改为同一路径，以免加载另一份教师。
 
 ```bash
 STUDENT_STATE=outputs/medical-opd-torch/step000300 \
@@ -128,7 +128,7 @@ SFT_ADAPTER=outputs/medical-sft-verl/epoch003/adapter NPROC_PER_NODE=1 TEACHER_D
   --learning-rate 1e-5 --save-every-steps 50 --swanlab-mode online
 ```
 
-最终适配器分别在 `outputs/medical-multi-torch/step000600` 和 `outputs/medical-multi-verl/step000600/adapter`。两种后端都保存初始检查点，此后每 50 步保存一次。[原实验 IDT-OPD 结果图](../images/idt_opd_analysis.png)对比了第 100 步和第 200 步。要运行原章的 2:1 配置，将 `--medical-steps-per-cycle` 改为 2、`--save-every-steps` 改为 60，并为该次运行另设 `--output-dir`。
+最终适配器分别在 `outputs/medical-multi-torch/step000600` 和 `outputs/medical-multi-verl/step000600/adapter`。两种后端都保存初始 checkpoint，此后每 50 步保存一次。[原实验 IDT-OPD 结果图](../images/idt_opd_analysis.png)对比了第 100 步和第 200 步。要运行原章的 2:1 配置，将 `--medical-steps-per-cycle` 改为 2、`--save-every-steps` 改为 60，并为该次运行另设 `--output-dir`。
 
 ### 2.5 可选：试跑三个蒸馏阶段
 

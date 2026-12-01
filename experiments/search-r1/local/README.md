@@ -38,7 +38,7 @@ uv run --project local python experiments/search-r1/local/train_torch.py \
   --output-dir "outputs/search-r1-torch-${SEARCH_BACKEND}-step20"
 ```
 
-评测用训练目录下的 `step-20`。脚本也会保存 `final`。正式训练改为 `--max-steps 100 --save-every 50`，同步把运行名和输出目录中的步数改为 100。传入 `--resume-state` 和本地检查点目录可恢复权重、Adam 状态及 Torch 随机数状态。目录须含 `training_state.pt`，其父目录须保留 `run_config.json`。基座、版本、LoRA rank 和 Adam 参数须与原运行相同，并另设输出目录。本次外层步数和数据位置仍从零开始，不保证完整重放原运行。
+评测用训练目录下的 `step-20`。脚本也会保存 `final`。正式训练改为 `--max-steps 100 --save-every 50`，同步把运行名和输出目录中的步数改为 100。传入 `--resume-state` 和本地 checkpoint 目录可恢复权重、Adam 状态及 Torch 随机数状态。目录须含 `training_state.pt`，其父目录须保留 `run_config.json`。基座、版本、LoRA rank 和 Adam 参数须与原运行相同，并另设输出目录。本次外层步数和数据位置仍从零开始，不保证完整重放原运行。
 
 ### 2.2 用 verl 训练
 
@@ -109,7 +109,7 @@ SWANLAB_MODE=online SWANLAB_LOG_DIR="$PWD/outputs/search-r1-verl-deepseek-step30
 
 ## 3. 运行评测
 
-以下检查点命令评测第 2.1 和 2.2 节的 20 步结果。评测前将 `SEARCH_BACKEND` 设为训练时使用的搜索后端。各组使用同一份基座快照、搜索配置和 70 道开发集题目。以下命令每批处理 16 题，每次搜索最多取 3 条结果，使用对应后端的默认并发和超时。
+以下 checkpoint 命令评测第 2.1 和 2.2 节的 20 步结果。评测前将 `SEARCH_BACKEND` 设为训练时使用的搜索后端。各组使用同一份基座快照、搜索配置和 70 道开发集题目。以下命令每批处理 16 题，每次搜索最多取 3 条结果，使用对应后端的默认并发和超时。
 
 ### 3.1 基座
 
@@ -120,7 +120,7 @@ uv run --project local python experiments/search-r1/local/eval_torch.py \
   --output "outputs/search-r1-eval/${SEARCH_BACKEND}-base.jsonl"
 ```
 
-### 3.2 Torch 检查点
+### 3.2 Torch checkpoint
 
 ```bash
 uv run --project local python experiments/search-r1/local/eval_torch.py \
@@ -130,7 +130,7 @@ uv run --project local python experiments/search-r1/local/eval_torch.py \
   --output "outputs/search-r1-eval/${SEARCH_BACKEND}-torch-step20.jsonl"
 ```
 
-### 3.3 verl 检查点
+### 3.3 verl checkpoint
 
 ```bash
 uv run --project local bash experiments/search-r1/local/eval_verl.sh \
@@ -140,13 +140,13 @@ uv run --project local bash experiments/search-r1/local/eval_verl.sh \
   --output "outputs/search-r1-eval/${SEARCH_BACKEND}-verl-step20.jsonl"
 ```
 
-评测正式训练结果时，将训练目录后缀改为 `step100`，检查点改为 `step-100` 或 `global_step_100/actor`，并另设输出文件。JSONL 逐题记录结果，末行是汇总。旧 Evidence 后端的结果不与官方 Search API 的结果混作同一环境比较。
+评测正式训练结果时，将训练目录后缀改为 `step100`，checkpoint 改为 `step-100` 或 `global_step_100/actor`，并另设输出文件。JSONL 逐题记录结果，末行是汇总。旧 Evidence 后端的结果不与官方 Search API 的结果混作同一环境比较。
 
-只检查评测流程时，给基座和检查点命令都加 `--limit 20`。脚本仍先检查开发集是否有 70 题。为试跑另设输出文件，避免覆盖全量结果。
+只检查评测流程时，给基座和 checkpoint 命令都加 `--limit 20`。脚本仍先检查开发集是否有 70 题。为试跑另设输出文件，避免覆盖全量结果。
 
-### 3.4 DeepSeek Search 30 步检查点
+### 3.4 DeepSeek Search 30 步 checkpoint
 
-先用第 3.1 节命令生成 DeepSeek 基座结果。以下命令对应第 2.3 节训练，不复用 20 步检查点。
+先用第 3.1 节命令生成 DeepSeek 基座结果。以下命令对应第 2.3 节训练，不复用 20 步 checkpoint。
 
 ```bash
 uv run --project local python experiments/search-r1/local/eval_torch.py \

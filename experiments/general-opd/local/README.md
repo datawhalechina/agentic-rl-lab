@@ -23,7 +23,7 @@ NPROC_PER_NODE=1 TEACHER_DEVICE=cuda:1 \
   --swanlab-mode disabled --output-dir outputs/general-opd-verl-smoke
 ```
 
-先检查日志中的 `save/weights_path`。PyTorch 的路径指向保存目录。verl 的路径指向检查点中的 `adapter/`。
+先检查日志中的 `save/weights_path`。PyTorch 的路径指向保存目录。verl 的路径指向 checkpoint 中的 `adapter/`。
 
 ## 2. 同步训练
 
@@ -46,7 +46,7 @@ NPROC_PER_NODE=1 TEACHER_DEVICE=cuda:1 \
   --swanlab-mode online
 ```
 
-两个后端都只在训练结束时保存。PyTorch 将适配器、分词器和训练状态写入 `outputs/general-opd-torch/opd-deepmath-qwen35-4b-sync`。verl 将检查点写入 `outputs/general-opd-verl/opd-deepmath-qwen35-4b-sync`，并在其中的 `adapter/` 导出适配器。
+两个后端都只在训练结束时保存。PyTorch 将适配器、分词器和训练状态写入 `outputs/general-opd-torch/opd-deepmath-qwen35-4b-sync`。verl 将 checkpoint 写入 `outputs/general-opd-verl/opd-deepmath-qwen35-4b-sync`，并在其中的 `adapter/` 导出适配器。
 
 ## 3. 如何阅读训练指标
 

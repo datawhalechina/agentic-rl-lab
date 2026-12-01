@@ -90,7 +90,7 @@ def update_policy(model, optimizer, items, preset, args):
 
 
 def main(args):
-    """按选定算法采样、筛选训练题组、更新策略并保存检查点。"""
+    """按选定算法采样、筛选训练题组、更新策略并保存 checkpoint。"""
     set_seed(args.seed)
     chapter = source()
     preset = chapter.preset_for(args.algorithm)

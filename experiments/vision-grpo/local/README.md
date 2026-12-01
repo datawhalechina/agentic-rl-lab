@@ -1,6 +1,6 @@
 # 在本地 GPU 上运行 Vision-GRPO
 
-用单张 GPU 训练 Qwen3.5-4B 解答 GeoQA 图文选择题。模型读取几何图、题干和四个选项，用 `\boxed{A}` 这样的格式给出答案。训练后，用同一份测试集评测基座模型和检查点。
+用单张 GPU 训练 Qwen3.5-4B 解答 GeoQA 图文选择题。模型读取几何图、题干和四个选项，用 `\boxed{A}` 这样的格式给出答案。训练后，用同一份测试集评测基座模型和 checkpoint。
 
 ## 1. 安装依赖
 
@@ -28,7 +28,7 @@ uv run --project local python experiments/vision-grpo/analysis.py --help
 
 ## 4. 可选：运行 1-step 验证
 
-用 PyTorch 对一道题采样 4 条回答，每条最多生成 256 个 token。终端会打印回答样本。若 4 条回答得分相同，脚本跳过该组，日志中的 `train_datums` 为 0，不更新参数。训练输出目录必须尚不存在。
+用 PyTorch 对一道题采样 4 条回答，每条最多生成 256 个 token。终端会打印回答样本。若 4 条回答得分相同，脚本跳过该组，日志中的 `train_datums` 为 0，不更新参数。训练输出目录已存在时会报错退出；重跑请用 `--output-dir` 指定新目录。
 
 ```bash
 uv run --project local python experiments/vision-grpo/local/train_torch.py \
@@ -49,7 +49,7 @@ uv run --project local python experiments/vision-grpo/local/train_torch.py \
 uv run --project local swanlab login
 ```
 
-选择下列一个后端。两个示例都每 10 步保存一次。训练输出目录必须尚不存在。
+选择下列一个后端。两个示例都每 10 步保存一次。训练输出目录已存在时会报错退出；重跑请用 `--output-dir` 指定新目录。
 
 ### 5.1 用 PyTorch 训练
 
@@ -80,7 +80,7 @@ uv run --project local torchrun --standalone --nproc_per_node=1 \
 
 ## 6. 启动 100-step 正式训练
 
-正式训练从头开始，不接第 5 步的权重。每 25 步保存一次。若跳过了第 5 步，先执行其中的 SwanLab 登录命令。训练输出目录必须尚不存在。
+正式训练从头开始，不接第 5 步的权重。每 25 步保存一次。若跳过了第 5 步，先执行其中的 SwanLab 登录命令。训练输出目录已存在时会报错退出；重跑请用 `--output-dir` 指定新目录。
 
 ### 6.1 用 PyTorch 训练
 
@@ -113,9 +113,9 @@ uv run --project local torchrun --standalone --nproc_per_node=1 \
 
 ## 7. 评测基座模型
 
-评测使用准备好的 100 道测试题，贪心生成，每条回答最多 1,024 个 token。评测不写 SwanLab。若训练时用 `--revision` 固定了模型版本，评测基座和检查点时传入同一版本。
+评测使用准备好的 100 道测试题，贪心生成，每条回答最多 1,024 个 token。评测不写 SwanLab。若训练时用 `--revision` 固定了模型版本，评测基座和 checkpoint 时传入同一版本。
 
-每次评测一个模型，并为基座与检查点使用不同输出文件。
+每次评测一个模型，并为基座与 checkpoint 使用不同输出文件。
 
 ```bash
 uv run --project local python experiments/vision-grpo/local/eval_torch.py \
@@ -123,9 +123,9 @@ uv run --project local python experiments/vision-grpo/local/eval_torch.py \
   --output outputs/vision-grpo-eval/run-1/base.json
 ```
 
-## 8. 评测检查点
+## 8. 评测 checkpoint
 
-选择与训练后端和步数对应的检查点。
+选择与训练后端和步数对应的 checkpoint。
 
 ### 8.1 PyTorch 第 20 步
 

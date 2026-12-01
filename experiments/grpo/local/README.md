@@ -34,13 +34,13 @@ uv run --project local bash experiments/grpo/local/run_torch.sh \
   --loss-fn importance_sampling --swanlab-mode online
 ```
 
-脚本在 `outputs/grpo-torch/final/` 中保存 LoRA 适配器、tokenizer 和 `training_state.pt`。默认不写中间检查点。重复运行时，用 `--output-dir` 指定一个尚不存在的目录。
+脚本在 `outputs/grpo-torch/final/` 中保存 LoRA 适配器、tokenizer 和 `training_state.pt`。默认不写中间 checkpoint。输出目录已存在时会报错退出；重跑请用 `--output-dir` 指定新目录。
 
 脚本默认要求严格匹配 LoRA 目标模块。换模型时，按实际模块名调整 `--target-modules`。
 
 ### 2.2 用 verl 训练
 
-verl 用 vLLM 生成回答。下面用[本章配置](verl.yaml)从头训练，将第 10 步的 actor 检查点写到 `outputs/grpo-verl/global_step_10/actor/`。重跑时修改 `out`，训练和日志会使用新目录。
+verl 用 vLLM 生成回答。下面用[本章配置](verl.yaml)从头训练，将第 10 步的 actor checkpoint 写到 `outputs/grpo-verl/global_step_10/actor/`。重跑时修改 `out`，训练和日志会使用新目录。
 
 ```bash
 (
@@ -113,7 +113,7 @@ CONFIG_NAME=verl SWANLAB_MODE=online SWANLAB_LOG_DIR="$PWD/outputs/grpo-verl-30-
   "trainer.default_local_dir=$PWD/outputs/grpo-verl-30-cispo" 'trainer.logger=[console,swanlab]'
 ```
 
-各组 actor 检查点分别保存在对应输出目录的 `global_step_30/actor/`。重跑时为该组另设 `trainer.default_local_dir` 和 `SWANLAB_LOG_DIR`。
+各组 actor checkpoint 分别保存在对应输出目录的 `global_step_30/actor/`。重跑时为该组另设 `trainer.default_local_dir` 和 `SWANLAB_LOG_DIR`。
 
 PyTorch 默认将损失按 token 求和（`sum`），verl 主例默认对参与训练的 token 求均值（`token-mean`）。如需在 verl 中使用与 PyTorch 一致的归约，传 `actor_rollout_ref.actor.loss_agg_mode=token-sum`。训练入口的 CISPO 只支持求和。
 

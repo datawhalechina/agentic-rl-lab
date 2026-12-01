@@ -48,7 +48,7 @@ from local.tracking import TrainingLogger
 
 
 def main(args):
-    """构造图文监督样本，按批更新模型，每轮验证并保存检查点。"""
+    """构造图文监督样本，按批更新模型，每轮验证并保存 checkpoint。"""
     source = load_module("spec-o3", "train_sft.py")
     train = [
         json.loads(line)

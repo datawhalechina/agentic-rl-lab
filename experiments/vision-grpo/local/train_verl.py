@@ -44,7 +44,7 @@ def parse_args(argv=None):
 
 
 def main(args):
-    """采集图文回答并构造训练批次，由 worker 更新并保存检查点。"""
+    """采集图文回答并构造训练批次，由 worker 更新并保存 checkpoint。"""
     worker = build_worker(args)
     tokenizer = worker.model_config.tokenizer
     image_processor = AutoImageProcessor.from_pretrained(

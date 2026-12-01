@@ -263,7 +263,7 @@ def update_policy(model, optimizer, samples, args, *, pad_token_id):
 
 
 def main(args):
-    """加载 GSM8K 和模型，组织采样、策略更新及检查点保存。"""
+    """加载 GSM8K 和模型，组织采样、策略更新及 checkpoint 保存。"""
     dataset = task.load_examples(args)
     effective_steps = task.num_steps(args, len(dataset))
     batches = iter(

@@ -36,7 +36,7 @@ def check_identity(base: dict[str, Any], trained: dict[str, Any]) -> None:
     if not isinstance(model, str) or not model:
         raise ValueError("基座模型不一致")
     if base["model_path"] is not None or not trained["model_path"]:
-        raise ValueError("需要一份基座结果和一份检查点结果")
+        raise ValueError("需要一份基座结果和一份 checkpoint 结果")
     check_base_identity(base, trained)
     config = base["evaluation_config"]
     if not isinstance(config, dict) or not config or config != trained["evaluation_config"]:
@@ -53,8 +53,8 @@ def check_metric(value: Any, expected: float) -> float:
 
 
 def parse_args() -> argparse.Namespace:
-    """解析基座结果、检查点结果和图片输出三个路径。"""
-    parser = argparse.ArgumentParser(description="从本次本地评测 JSONL 绘制 Base 与检查点对比")
+    """解析基座结果、checkpoint 结果和图片输出三个路径。"""
+    parser = argparse.ArgumentParser(description="从本次本地评测 JSONL 绘制 Base 与 checkpoint 对比")
     parser.add_argument("--base", type=Path, required=True)
     parser.add_argument("--checkpoint", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)

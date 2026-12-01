@@ -69,7 +69,7 @@ Torch 将 SwanLab 日志写入训练目录下的 `swanlog/`。两种后端都在
 
 ## 3. 运行评测
 
-用同一份基座快照评测全部 30 道 AIME25 题。每题采样 12 条轨迹，温度 1.0，top-p 0.7。先评测基座，再评测所选训练后端的检查点。
+用同一份基座快照评测全部 30 道 AIME25 题。每题采样 12 条轨迹，温度 1.0，top-p 0.7。先评测基座，再评测所选训练后端的 checkpoint。
 
 ### 3.1 基座
 
@@ -79,7 +79,7 @@ uv run --project local python experiments/retool/local/eval_torch.py \
   --output outputs/retool-eval/aime25-base.jsonl
 ```
 
-### 3.2 Torch 检查点
+### 3.2 Torch checkpoint
 
 ```bash
 uv run --project local python experiments/retool/local/eval_torch.py \
@@ -88,7 +88,7 @@ uv run --project local python experiments/retool/local/eval_torch.py \
   --output outputs/retool-eval/aime25-torch-step20.jsonl
 ```
 
-### 3.3 verl 检查点
+### 3.3 verl checkpoint
 
 ```bash
 uv run --project local bash experiments/retool/local/eval_verl.sh \
@@ -97,7 +97,7 @@ uv run --project local bash experiments/retool/local/eval_verl.sh \
   --output outputs/retool-eval/aime25-verl-step20.jsonl
 ```
 
-评测完整实验时，将训练目录后缀改为 `step200`，检查点改为 `step-200` 或 `global_step_200/actor`，并另设输出文件。JSONL 逐题记录结果，末行是汇总。
+评测完整实验时，将训练目录后缀改为 `step200`，checkpoint 改为 `step-200` 或 `global_step_200/actor`，并另设输出文件。JSONL 逐题记录结果，末行是汇总。
 
 如只检查评测流程，可加 `--limit` 指定题数。无工具对照用 `--mode text-only`，按规范化后的整数比较答案。每次评测另设 `--output`，保留已有结果。
 

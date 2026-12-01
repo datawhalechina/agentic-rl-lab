@@ -89,5 +89,5 @@ def check_base_identity(base: dict[str, Any], trained: dict[str, Any]) -> None:
     if identities[0] != identities[1]:
         raise ValueError(
             "实际基座来源不一致；无法确认 Hub 与本地导出同源时，"
-            "请用检查点实际加载的同一本地基座目录重新进行 Base 评测"
+            "请用 checkpoint 实际加载的同一本地基座目录重新进行 Base 评测"
         )

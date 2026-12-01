@@ -2,7 +2,7 @@
 
 > 完整原理、训练结果与代码拆解请查看 [ALFWorld Agentic RL Blog](../readme.md)。
 
-用单张 GPU 训练 Qwen3.5-4B 在 ALFWorld 中完成家务任务。模型用工具执行 `go`、`take`、`open` 等动作。训练结束后，用同一组游戏评测基座模型和检查点。
+用单张 GPU 训练 Qwen3.5-4B 在 ALFWorld 中完成家务任务。模型用工具执行 `go`、`take`、`open` 等动作。训练结束后，用同一组游戏评测基座模型和 checkpoint。
 
 ## 1. 安装依赖
 
@@ -19,7 +19,7 @@ uv run --project local alfworld-download \
 
 ## 3. 运行 1-step 验证
 
-用 PyTorch 对一个游戏采样 8 条轨迹，每条最多交互 10 轮。输出目录必须尚不存在。
+用 PyTorch 对一个游戏采样 8 条轨迹，每条最多交互 10 轮。输出目录已存在时会报错退出；重跑请用 `--output-dir` 指定新目录。
 
 ```bash
 uv run --project local python experiments/alfworld/local/train_torch.py \
@@ -43,7 +43,7 @@ uv run --project local python experiments/alfworld/local/train_torch.py \
 uv run --project local swanlab login
 ```
 
-选择下列一个后端。训练输出目录必须尚不存在。
+选择下列一个后端。训练输出目录已存在时会报错退出；重跑请用 `--output-dir` 指定新目录。
 
 ### 4.1 用 PyTorch 训练
 
@@ -78,7 +78,7 @@ uv run --project local torchrun --standalone --nproc_per_node=1 \
 
 ## 5. 评测基座模型
 
-默认数据中，`--split all` 覆盖 140 个 `valid_seen` 游戏和 134 个 `valid_unseen` 游戏。若训练时用 `--revision` 固定了模型版本，评测基座和检查点时传入同一版本。
+默认数据中，`--split all` 覆盖 140 个 `valid_seen` 游戏和 134 个 `valid_unseen` 游戏。若训练时用 `--revision` 固定了模型版本，评测基座和 checkpoint 时传入同一版本。
 
 ```bash
 uv run --project local python experiments/alfworld/local/eval_torch.py \
@@ -87,11 +87,11 @@ uv run --project local python experiments/alfworld/local/eval_torch.py \
   --output outputs/alfworld-eval/base-qwen35-4b-eval.jsonl
 ```
 
-## 6. 评测检查点
+## 6. 评测 checkpoint
 
-选择已完成训练的后端。下面以第 80 步检查点为例。PyTorch 和 verl 分别将评测结果写入 `outputs/alfworld-eval/torch/` 和 `outputs/alfworld-eval/verl/`。
+选择已完成训练的后端。下面以第 80 步 checkpoint 为例。PyTorch 和 verl 分别将评测结果写入 `outputs/alfworld-eval/torch/` 和 `outputs/alfworld-eval/verl/`。
 
-### 6.1 PyTorch 检查点
+### 6.1 PyTorch checkpoint
 
 ```bash
 uv run --project local python experiments/alfworld/local/eval_torch.py \
@@ -100,7 +100,7 @@ uv run --project local python experiments/alfworld/local/eval_torch.py \
     --swanlab-mode disabled --output outputs/alfworld-eval/torch/checkpoint-80steps.jsonl
 ```
 
-### 6.2 verl 检查点
+### 6.2 verl checkpoint
 
 ```bash
 uv run --project local python experiments/alfworld/local/eval_torch.py \

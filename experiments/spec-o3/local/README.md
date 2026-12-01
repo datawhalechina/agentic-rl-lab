@@ -1,6 +1,6 @@
 # 在本地 GPU 上运行 Spec-o3
 
-模型读取光谱图，可调用工具重绘局部光谱，最后回答 YES 或 NO。先用监督微调（SFT）学习图文交互格式，再用 GRPO 训练模型。Torch 和 verl 各自完成两阶段，不混用检查点。
+模型读取光谱图，可调用工具重绘局部光谱，最后回答 YES 或 NO。先用监督微调（SFT）学习图文交互格式，再用 GRPO 训练模型。Torch 和 verl 各自完成两阶段，不混用 checkpoint。
 
 ## 1. 安装环境
 
@@ -58,7 +58,7 @@ NPROC_PER_NODE=1 uv run --project local bash experiments/spec-o3/local/run_sft_v
 
 verl RL 和 SFT 评测都使用 `outputs/spec-o3-sft-verl/epoch-2/adapter/`。
 
-## 4. 从 SFT 检查点开始 GRPO：1 个 epoch
+## 4. 从 SFT checkpoint 开始 GRPO：1 个 epoch
 
 每批 8 道题，每题采样 8 条轨迹。完整训练集每轮 389 批，最后一批只有 4 道题。每 100 个累计 rollout step 和每轮结束时保存。每条轨迹最多 8 轮，包含最终回答。单轮最多生成 2,048 token，总上下文最多 16,384 token。
 
@@ -73,11 +73,11 @@ uv run --project local python experiments/spec-o3/local/train_rl_torch.py \
   --run-name spec-o3-rl --swanlab-mode online --output-dir outputs/spec-o3-rl
 ```
 
-从 SFT 开始时，Torch 使用新的优化器。第 1 轮结束后评测 `outputs/spec-o3-rl/epoch-1`。如需从已有 RL 检查点继续，传入该目录作为 `--state-path`，加 `--resume-optimizer` 恢复优化器，并另设输出目录。数据仍从头读取，步数和轮次重新编号。
+从 SFT 开始时，Torch 使用新的优化器。第 1 轮结束后评测 `outputs/spec-o3-rl/epoch-1`。如需从已有 RL checkpoint 继续，传入该目录作为 `--state-path`，加 `--resume-optimizer` 恢复优化器，并另设输出目录。数据仍从头读取，步数和轮次重新编号。
 
 ### 4.2 用 verl 训练
 
-先转换一轮 RL 数据。脚本将批次写入 `experiments/spec-o3/local/data/train-e1.jsonl`，并补齐尾批。填充行不产生训练信号。保持转换后的批次顺序。默认 3,108 条数据、每批 8 题、1 个 epoch 对应 389 步。自定义数据时，在转换命令中加 `--data` 和实际 JSONL 路径，并按脚本实际打印的步数调整训练步数和评测检查点。
+先转换一轮 RL 数据。脚本将批次写入 `experiments/spec-o3/local/data/train-e1.jsonl`，并补齐尾批。填充行不产生训练信号。保持转换后的批次顺序。默认 3,108 条数据、每批 8 题、1 个 epoch 对应 389 步。自定义数据时，在转换命令中加 `--data` 和实际 JSONL 路径，并按脚本实际打印的步数调整训练步数和评测 checkpoint。
 
 ```bash
 uv run --project local python experiments/spec-o3/local/prepare_verl.py \
@@ -114,11 +114,11 @@ RL 命令保存完整模型分片，供评测脚本导出基座和适配器。�
 
 ### 4.3 4B 长训练：3 个 epoch
 
-仍从 SFT 第 2 轮检查点开始。Torch 将 RL 的 `--epochs` 改为 3，另设运行名和输出目录。评测该目录下的 `epoch-3`。verl 将转换的 `--epochs` 改为 3，转换输出和训练输入都改为 `experiments/spec-o3/local/data/train-e3.jsonl`。训练仍用 `trainer.total_epochs=1`，一次读完转换后的三轮数据。默认数据对应 1167 步，将 `trainer.total_training_steps` 改为 1167。将训练目录改为 `outputs/spec-o3-verl-e3`，同步修改 SwanLab 日志目录和 `trainer.experiment_name`。评测使用 `outputs/spec-o3-verl-e3/global_step_1167/actor`，并另设评测输出目录。
+仍从 SFT 第 2 轮 checkpoint 开始。Torch 将 RL 的 `--epochs` 改为 3，另设运行名和输出目录。评测该目录下的 `epoch-3`。verl 将转换的 `--epochs` 改为 3，转换输出和训练输入都改为 `experiments/spec-o3/local/data/train-e3.jsonl`。训练仍用 `trainer.total_epochs=1`，一次读完转换后的三轮数据。默认数据对应 1167 步，将 `trainer.total_training_steps` 改为 1167。将训练目录改为 `outputs/spec-o3-verl-e3`，同步修改 SwanLab 日志目录和 `trainer.experiment_name`。评测使用 `outputs/spec-o3-verl-e3/global_step_1167/actor`，并另设评测输出目录。
 
 Torch 三轮训练使用 `--run-name spec-o3-rl-e3 --output-dir outputs/spec-o3-rl-e3`，下节按此路径评测。
 
-训练 9B 时，先将 `MODEL` 设为 `Qwen/Qwen3.5-9B`，将 `REVISION` 设为所选 9B 版本（未固定时为 `main`）。按第 3 节重新训练独立的 9B SFT，Torch 和 verl 输出分别使用 `outputs/spec-o3-9b-sft`、`outputs/spec-o3-9b-sft-verl`，运行名相应加上 `9b`。然后按本节从各自的 9B SFT epoch-2 开始三轮 RL，输出分别使用 `outputs/spec-o3-9b-rl-e3`、`outputs/spec-o3-9b-verl-e3`。verl 的适配器路径改为 `outputs/spec-o3-9b-sft-verl/epoch-2/adapter`，总步数仍为 1167。同步修改各次运行的 SwanLab 日志目录和运行名。4B 的修订版与检查点不能用于 9B。
+训练 9B 时，先将 `MODEL` 设为 `Qwen/Qwen3.5-9B`，将 `REVISION` 设为所选 9B 版本（未固定时为 `main`）。按第 3 节重新训练独立的 9B SFT，Torch 和 verl 输出分别使用 `outputs/spec-o3-9b-sft`、`outputs/spec-o3-9b-sft-verl`，运行名相应加上 `9b`。然后按本节从各自的 9B SFT epoch-2 开始三轮 RL，输出分别使用 `outputs/spec-o3-9b-rl-e3`、`outputs/spec-o3-9b-verl-e3`。verl 的适配器路径改为 `outputs/spec-o3-9b-sft-verl/epoch-2/adapter`，总步数仍为 1167。同步修改各次运行的 SwanLab 日志目录和运行名。4B 的修订版与 checkpoint 不能用于 9B。
 
 ## 5. 评测基座、SFT 和 RL
 
@@ -140,7 +140,7 @@ uv run --project local python experiments/spec-o3/local/eval_torch.py \
   --output outputs/spec-o3-eval-base
 ```
 
-### 5.1 Torch 检查点
+### 5.1 Torch checkpoint
 
 ```bash
 uv run --project local python experiments/spec-o3/local/eval_torch.py \
@@ -156,9 +156,9 @@ uv run --project local python experiments/spec-o3/local/eval_torch.py \
   --output outputs/spec-o3-eval-rl
 ```
 
-### 5.2 verl 检查点
+### 5.2 verl checkpoint
 
-下面的 RL 命令评测第 4.2 节默认训练得到的 `outputs/spec-o3-verl/global_step_389/actor`。自定义数据或三轮训练时，换成对应训练目录和步数的检查点。
+下面的 RL 命令评测第 4.2 节默认训练得到的 `outputs/spec-o3-verl/global_step_389/actor`。自定义数据或三轮训练时，换成对应训练目录和步数的 checkpoint。
 
 ```bash
 uv run --project local python experiments/spec-o3/local/eval_torch.py \

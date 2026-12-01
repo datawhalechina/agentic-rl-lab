@@ -76,7 +76,7 @@ def _save(model, tokenizer, optimizer, output_dir, step, updates, batch_size):
 
 
 def main(args):
-    """采集 GeoQA 图文回答，更新策略并记录优化器更新和检查点。"""
+    """采集 GeoQA 图文回答，更新策略并记录优化器更新和 checkpoint。"""
     model, tokenizer = load_policy(args)
     image_processor = AutoImageProcessor.from_pretrained(
         args.base_model, revision=args.revision, backend="pil"

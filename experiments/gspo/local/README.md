@@ -33,7 +33,7 @@ uv run --project local python experiments/gspo/local/train_torch.py \
   --swanlab-mode online --output-dir outputs/gspo-torch-100
 ```
 
-周期检查点写到 `step-N/`。正常结束时，脚本还将 LoRA 适配器、tokenizer 和训练状态保存到 `outputs/gspo-torch-100/final/`。重复运行时，用 `--output-dir` 指定一个尚不存在的目录。整步没有训练信号时，可查看 `train/update_skipped`。
+周期 checkpoint 写到 `step-N/`。正常结束时，脚本还将 LoRA 适配器、tokenizer 和训练状态保存到 `outputs/gspo-torch-100/final/`。输出目录已存在时会报错退出；重跑请用 `--output-dir` 指定新目录。整步没有训练信号时，可查看 `train/update_skipped`。
 
 ### 2.2 用 verl 训练
 
@@ -54,7 +54,7 @@ uv run --project local python experiments/gspo/local/train_torch.py \
 )
 ```
 
-第 100 步的 actor 检查点位于 `outputs/gspo-verl/global_step_100/actor/`。此命令保存完整模型分片，供评测入口导出基座和适配器，因此每个检查点比默认的 LoRA 分片占用更多空间。重复运行时，修改上面的 `out`，避免复用旧检查点和导出目录。verl 在独立进程中判分。整步优势为零时跳过参数更新，可查看 `tutorial/skipped_zero_signal`。
+第 100 步的 actor checkpoint 位于 `outputs/gspo-verl/global_step_100/actor/`。此命令保存完整模型分片，供评测入口导出基座和适配器，因此每个 checkpoint 比默认的 LoRA 分片占用更多空间。重复运行时，修改上面的 `out`，避免复用旧 checkpoint 和导出目录。verl 在独立进程中判分。整步优势为零时跳过参数更新，可查看 `tutorial/skipped_zero_signal`。
 
 ## 3. 运行 AIME25 评测
 
@@ -85,7 +85,7 @@ uv run --project local bash experiments/gspo/local/eval_verl.sh \
   --output eval-results/aime25-gspo-verl-step100.jsonl
 ```
 
-没有现成适配器时，脚本在 `actor/export/` 下导出基座和适配器，`actor/` 须可写。若导出中断，先移走未完成的 `actor/export/` 目录。只含 LoRA 分片的旧检查点不能用这条路径导出完整基座。也可直接传入已有的 PEFT 适配器目录。若需要更新适配器记录的基座路径，适配器目录也须可写。
+没有现成适配器时，脚本在 `actor/export/` 下导出基座和适配器，`actor/` 须可写。若导出中断，先移走未完成的 `actor/export/` 目录。只含 LoRA 分片的旧 checkpoint 不能用这条路径导出完整基座。也可直接传入已有的 PEFT 适配器目录。若需要更新适配器记录的基座路径，适配器目录也须可写。
 
 ### 3.4 附：损失如何计算
 

@@ -85,7 +85,7 @@ uv run --project local bash experiments/medical-opd/local/run_verl.sh multi \
 
 两类任务只使用 prompt，不使用参考答案。教师只为学生实际生成的 completion 打分。
 两类任务共享同一个学生和 Adam 状态。训练前保存 step000000 checkpoint。
-建议将检查点保存在完整调度周期结束后：1:1 用 2 的倍数，2:1 用 3 的倍数。
+建议将 checkpoint 保存在完整调度周期结束后：1:1 用 2 的倍数，2:1 用 3 的倍数。
 """
 
 import asyncio

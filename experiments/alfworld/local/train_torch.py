@@ -184,7 +184,7 @@ def score_datum(model, item, *, chunk_size=64):
 
 
 def main(args):
-    """采集文本游戏轨迹，只在有有效 Datum 时更新策略，并保存检查点。"""
+    """采集文本游戏轨迹，只在有有效 Datum 时更新策略，并保存 checkpoint。"""
     model, tokenizer = load_policy(args)
     optimizer = torch.optim.AdamW(
         [parameter for parameter in model.parameters() if parameter.requires_grad],

@@ -56,7 +56,7 @@ def parse_args(argv=None):
 
 
 def main(args):
-    """初始化 worker，采集游戏轨迹、执行分片 PPO 更新并保存检查点。"""
+    """初始化 worker，采集游戏轨迹、执行分片 PPO 更新并保存 checkpoint。"""
     worker = build_worker(args)
     tokenizer = worker.model_config.tokenizer
     sampler = ToolTextFallback(

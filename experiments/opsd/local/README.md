@@ -14,7 +14,7 @@ uv run --project local python experiments/opsd/00-datasets.py
 
 ## 2. 启动训练
 
-训练 100 步，每步 32 道题，每题采样 1 条回答，每条最多 1024 token。不截取训练子集。每 25 步保存检查点。学生和教师共用 `Qwen/Qwen3.5-4B`，只训练学生的 LoRA，不更新输出层。训练用 importance sampling，学生每步使用最新权重采样。`--max-concurrency 32` 限制进行中的采样或教师打分请求数，不等于 GPU 的生成批大小。
+训练 100 步，每步 32 道题，每题采样 1 条回答，每条最多 1024 token。不截取训练子集。每 25 步保存 checkpoint。学生和教师共用 `Qwen/Qwen3.5-4B`，只训练学生的 LoRA，不更新输出层。训练用 importance sampling，学生每步使用最新权重采样。`--max-concurrency 32` 限制进行中的采样或教师打分请求数，不等于 GPU 的生成批大小。
 
 ### 2.1 正式训练
 
@@ -40,7 +40,7 @@ NPROC_PER_NODE=1 uv run --project local bash experiments/opsd/local/run_verl.sh 
   --kl-penalty-coef 1.0 --learning-rate 5e-6 --save-every-steps 25 --swanlab-mode online
 ```
 
-检查点日志分别记录 `checkpoint/state_path` 和 `checkpoint/sampler_weights_path`。PyTorch 的最终适配器在 `outputs/opsd-torch/step000100`。verl 的最终检查点在 `outputs/opsd-verl/step000100`，评测使用其中的 `adapter/`。
+checkpoint 日志分别记录 `checkpoint/state_path` 和 `checkpoint/sampler_weights_path`。PyTorch 的最终适配器在 `outputs/opsd-torch/step000100`。verl 的最终 checkpoint 在 `outputs/opsd-verl/step000100`，评测使用其中的 `adapter/`。
 
 同步采样时，在启动脚本尾部传入 `--mode sync`，且不要传 `--max-concurrency`。
 
@@ -60,7 +60,7 @@ uv run --project local python experiments/opsd/local/eval_torch.py \
   --enable-thinking false --output outputs/opsd-eval/aime25-base.jsonl
 ```
 
-### 3.2 评测 OPSD 检查点
+### 3.2 评测 OPSD checkpoint
 
 选择对应后端的命令。若更换了训练输出目录，请使用 `checkpoint/sampler_weights_path` 的实际值，并为这次训练指定独立的结果目录。后续补评和绘图使用同一结果目录。
 
@@ -78,7 +78,7 @@ uv run --project local python experiments/opsd/local/eval_torch.py \
 
 脚本报告 Average@N、Pass@N 和 boxed format rate。AIME 答案均为整数，使用整数精确匹配。
 
-### 3.3 补评中间检查点
+### 3.3 补评中间 checkpoint
 
 用相同参数补评第 25、50、75 步。评测 verl 时，将 `BACKEND` 改为 `verl`：
 
@@ -95,9 +95,9 @@ for step in 25 50 75; do
 done
 ```
 
-### 3.4 绘制检查点对比图
+### 3.4 绘制 checkpoint 对比图
 
-完成基座和四个检查点的评测后，读取对应后端的结果目录绘图：
+完成基座和四个 checkpoint 的评测后，读取对应后端的结果目录绘图：
 
 ```bash
 RESULT_DIR=outputs/opsd-eval/torch
@@ -106,4 +106,4 @@ uv run --project local python experiments/opsd/analysis.py \
   --result-dir "$RESULT_DIR" --output "$RESULT_DIR/aime25-opsd-progress.png"
 ```
 
-[原实验对比图](../images/aime25-opsd-progress.png)使用原实验的基座及四个检查点结果。
+[原实验对比图](../images/aime25-opsd-progress.png)使用原实验的基座及四个 checkpoint 结果。

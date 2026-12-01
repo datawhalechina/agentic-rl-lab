@@ -28,7 +28,7 @@ uv run --project local python experiments/agentopsd/analysis.py --help
 
 ## 4. 运行 1-step smoke
 
-用 PyTorch 对一个游戏采样 4 条轨迹，每条最多交互 20 轮。检查学生采样、教师复评、优势计算和保存。输出目录必须尚不存在。
+用 PyTorch 对一个游戏采样 4 条轨迹，每条最多交互 20 轮。检查学生采样、教师复评、优势计算和保存。输出目录已存在时会报错退出；重跑请用 `--output-dir` 指定新目录。
 
 ```bash
 uv run --project local python experiments/agentopsd/local/train_torch.py \
@@ -53,7 +53,7 @@ uv run --project local python experiments/agentopsd/local/train_torch.py \
 uv run --project local swanlab login
 ```
 
-选择下列一个后端。训练输出目录必须尚不存在。
+选择下列一个后端。训练输出目录已存在时会报错退出；重跑请用 `--output-dir` 指定新目录。
 
 ### 5.1 用 PyTorch 训练
 
@@ -103,7 +103,7 @@ uv run --project local python experiments/agentopsd/local/eval_torch.py \
 
 ## 7. 完整评测基座模型
 
-默认数据中，`--split all` 覆盖 140 个 `valid_seen` 游戏和 134 个 `valid_unseen` 游戏。若训练时用 `--revision` 固定了模型版本，评测基座和检查点时传入同一版本。
+默认数据中，`--split all` 覆盖 140 个 `valid_seen` 游戏和 134 个 `valid_unseen` 游戏。若训练时用 `--revision` 固定了模型版本，评测基座和 checkpoint 时传入同一版本。
 
 ```bash
 uv run --project local python experiments/agentopsd/local/eval_torch.py \
@@ -112,11 +112,11 @@ uv run --project local python experiments/agentopsd/local/eval_torch.py \
   --output outputs/agentopsd-eval/base-qwen35-4b-eval.jsonl
 ```
 
-## 8. 评测自己的检查点
+## 8. 评测自己的 checkpoint
 
 将 `--model-path` 替换为训练日志打印的适配器目录。PyTorch 和 verl 分别写入 `outputs/agentopsd-eval/torch/` 和 `outputs/agentopsd-eval/verl/`。
 
-### 8.1 PyTorch 检查点
+### 8.1 PyTorch checkpoint
 
 ```bash
 uv run --project local python experiments/agentopsd/local/eval_torch.py \
@@ -125,7 +125,7 @@ uv run --project local python experiments/agentopsd/local/eval_torch.py \
   --swanlab-mode disabled --output outputs/agentopsd-eval/torch/checkpoint-eval-step80.jsonl
 ```
 
-### 8.2 verl 检查点
+### 8.2 verl checkpoint
 
 ```bash
 uv run --project local python experiments/agentopsd/local/eval_torch.py \
@@ -140,7 +140,7 @@ uv run --project local python experiments/agentopsd/local/eval_torch.py \
 
 运行与第 8 步相同的后端。两次评测使用相同的游戏、批量、采样参数和种子。
 
-### 9.1 PyTorch 检查点
+### 9.1 PyTorch checkpoint
 
 ```bash
 uv run --project local python experiments/agentopsd/local/eval_torch.py \
@@ -149,7 +149,7 @@ uv run --project local python experiments/agentopsd/local/eval_torch.py \
   --swanlab-mode disabled --output outputs/agentopsd-eval/torch/checkpoint-eval-step40.jsonl
 ```
 
-### 9.2 verl 检查点
+### 9.2 verl checkpoint
 
 ```bash
 uv run --project local python experiments/agentopsd/local/eval_torch.py \
@@ -158,7 +158,7 @@ uv run --project local python experiments/agentopsd/local/eval_torch.py \
   --swanlab-mode disabled --output outputs/agentopsd-eval/verl/checkpoint-eval-step40.jsonl
 ```
 
-## 10. 生成检查点对比图
+## 10. 生成 checkpoint 对比图
 
 运行已完成评测的后端对应的命令。符号链接让绘图脚本从后端目录读取第 7 步的基座结果，不重复评测。三份结果必须包含同一组游戏。
 

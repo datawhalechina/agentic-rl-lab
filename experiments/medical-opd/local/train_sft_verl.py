@@ -46,7 +46,7 @@ from local.verl_worker import (
 
 
 def train(source, args):
-    """交由 verl worker 更新医疗 SFT 模型，并按保存配置写入检查点。"""
+    """交由 verl worker 更新医疗 SFT 模型，并按保存配置写入 checkpoint。"""
     seed_everything(args.seed)
     examples = source.load_examples(args)
     args.lora_target_modules = args.target_modules

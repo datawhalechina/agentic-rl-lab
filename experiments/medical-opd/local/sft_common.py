@@ -1,4 +1,4 @@
-"""解析医疗 SFT 训练参数，汇总批次指标和检查点日志。"""
+"""解析医疗 SFT 训练参数，汇总批次指标和 checkpoint 日志。"""
 
 from local.distillation_ops import source_args
 from local.upstream import load_module

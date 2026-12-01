@@ -17,7 +17,7 @@ uv run --project local alfworld-download \
 
 ## 3. 冒烟测试：热身 4 步、TD 4 步
 
-冒烟测试和正式训练都在线记录到 SwanLab 的 `agentic-rl-lab-tempo` 项目，训练前登录一次。每条训练命令的输出目录必须尚不存在。
+冒烟测试和正式训练都在线记录到 SwanLab 的 `agentic-rl-lab-tempo` 项目，训练前登录一次。输出目录已存在时会报错退出；重跑请用 `--output-dir` 指定新目录。
 
 ```bash
 uv run --project local swanlab login
@@ -81,13 +81,13 @@ uv run --project local torchrun --standalone --nproc_per_node=1 \
 
 ### 4.3 保存周期和采样参数
 
-两个后端都从热身开始累计步数，只在 TD 阶段保存中间检查点。上面的命令在累计第 10、20、30、40 步保存。PyTorch 的中间适配器在 `outputs/tempo-torch/step-<N>/`。verl 的中间适配器在 `outputs/tempo-verl/global_step_<N>/actor/adapter/`。将 `--save-every` 设为 0 可关闭中间保存，不影响最终保存。
+两个后端都从热身开始累计步数，只在 TD 阶段保存中间 checkpoint。上面的命令在累计第 10、20、30、40 步保存。PyTorch 的中间适配器在 `outputs/tempo-torch/step-<N>/`。verl 的中间适配器在 `outputs/tempo-verl/global_step_<N>/actor/adapter/`。将 `--save-every` 设为 0 可关闭中间保存，不影响最终保存。
 
 两个阶段各至少运行 1 步。每步热身选 4 局新游戏，每局采 4 条完整轨迹。每步 TD 取 4 个起点，每个起点采 4 条动作分支和 4 条用于组内比较的估值样本。每段最多交互 10 轮，单局上限 50 轮。单局上限必须是段长的整数倍。训练默认每条轨迹最多 12,000 个 token，每轮动作和每次估值各最多生成 512 个 token。
 
 两个后端都要求显式选择 `--loss-reduction`。示例使用 `sum` 对有效 token 的损失求和；`token_mean` 则取平均。生成显存不足时，可以调小 `--generation-physical-batch-size`，不会改变每个起点的采样数。
 
-TD 首轮从新游戏取起点。后续优先用内存状态库里的分支终点，不足时用新游戏补齐。检查点不保存状态库；用 `--adapter-path` 初始化权重也不会恢复阶段进度或取题位置。
+TD 首轮从新游戏取起点。后续优先用内存状态库里的分支终点，不足时用新游戏补齐。checkpoint 不保存状态库；用 `--adapter-path` 初始化权重也不会恢复阶段进度或取题位置。
 
 ## 5. 评测基座模型
 
