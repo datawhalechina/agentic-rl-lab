@@ -143,6 +143,7 @@ A quick shout-out to their open-source native-memory model, [MemT-1.0](https://g
 ### Content Contributors
 
 - [MRLE](https://github.com/mrle0429) (Beijing Jiaotong University): [Tournament-GRPO](./experiments/tournament-grpo/readme.md)
+- [Chen Zhanbo](https://github.com/2Anblo) (UIUC): [ToolRL](./experiments/toolrl/readme.md)
 
 Want to contribute to this repo? Welcome! Please read the [Contributing Guide](./CONTRIBUTING_EN.md) first: open an Issue proposal before starting a new algorithm chapter; fixes and docs improvements can go straight to a PR.
 

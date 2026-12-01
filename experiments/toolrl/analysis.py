@@ -9,7 +9,7 @@
 - eval_comparison.png    Base 与各 checkpoint 在 test 集上的格式通过率、完全匹配率等
 - eval_behaviors.png     各模型输出中的典型问题计数（多个 <tool_call> 块、编造 <response> 等）
 - bfcl_comparison.png    Base 与各 checkpoint 在 BFCL Non-Live 各类别上的准确率（读 bfcl_eval.py 的汇总）
-- prefill_ablation.png   预填 <think> 与 --no-think-prefill 在 test 和 BFCL 上的对比
+- prefill_ablation.png   预填 <think>（--think-prefill）与默认不预填在 test 和 BFCL 上的对比
 
 评测图直接读取 eval.py 写出的逐条 JSONL，并用同一套奖励规则
 （默认归一化 </think> 后的双换行）重新打分，保证不同时间跑的评测口径一致。

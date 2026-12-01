@@ -83,6 +83,7 @@ export const metadata = {
     en: { subtitle: 'Train your own classification and decision model', seoTitle: 'PyTrio-Jev Decision Models: LoRA Training, Classification and Temperature Calibration', description: 'Fine-tune Qwen3.5-4B on 2,160 records with LoRA, then run restricted-softmax inference, temperature calibration and five benchmark evaluations.', runDescription: 'Prepare Typed Decisions, ToolACE and Jevbench data, then run Qwen3.5-4B LoRA training, decision inference, temperature calibration and five benchmark evaluations.', tags: ['Classification', 'Probability calibration'] },
   },
   toolrl: {
+    author: { name: '2Anblo', url: 'https://github.com/2Anblo' },
     seoTitle: 'ToolRL 原理与复现：工具调用的格式奖励与细粒度正确性奖励',
     runDescription: '下载 rlla_4k 数据，运行 Qwen3.5-4B 的 ToolRL GRPO 训练，在留出 test 集与 BFCL Non-Live 上评测，并可选做奖励与 <think> 预填消融。',
     en: { subtitle: 'Learn to call tools through reward design alone', seoTitle: 'ToolRL Explained: Format and Fine-grained Correctness Rewards for Tool Calling', description: 'Split the tool-calling reward into a format check and tool-name, parameter-name and parameter-value correctness, train single-step calls over changing tool lists, and evaluate generalization on BFCL Non-Live.', runDescription: 'Download the rlla_4k data, run ToolRL GRPO training on Qwen3.5-4B, evaluate on the held-out test split and BFCL Non-Live, and optionally run the reward and <think> prefill ablations.', tags: ['Tool calling', 'Reward design'] },
