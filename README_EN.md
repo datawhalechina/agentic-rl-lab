@@ -113,7 +113,7 @@ uv add \
   "numpy>=2.5.1" \
   "openai>=2.44.0" \
   "python-dotenv>=1.2.2" \
-  "pytrio==0.2.9" \
+  "pytrio==0.2.10" \
   "swanlab==0.10.4" \
   "torch>=2.9.1" \
   "torchvision>=0.27.1" \

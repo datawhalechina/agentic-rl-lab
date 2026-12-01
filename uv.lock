@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.13"
 resolution-markers = [
     "python_full_version >= '3.14' and sys_platform == 'linux'",
@@ -51,7 +51,7 @@ requires-dist = [
     { name = "numpy", specifier = ">=2.5.1" },
     { name = "openai", specifier = ">=2.44.0" },
     { name = "python-dotenv", specifier = ">=1.2.2" },
-    { name = "pytrio", specifier = "==0.2.9" },
+    { name = "pytrio", specifier = "==0.2.10" },
     { name = "spacy", marker = "extra == 'alfworld'", specifier = "==3.8.13" },
     { name = "swanlab", specifier = "==0.10.4" },
     { name = "torch", specifier = ">=2.9.1", index = "https://download.pytorch.org/whl/cpu" },
@@ -2035,7 +2035,7 @@ wheels = [
 
 [[package]]
 name = "pytrio"
-version = "0.2.9"
+version = "0.2.10"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "click" },
@@ -2048,9 +2048,9 @@ dependencies = [
     { name = "tomli" },
     { name = "transformers" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/e3/f9/d433947fd980dd50288982f9ae9313f8833634ce68c24be49d5c5218c860/pytrio-0.2.9.tar.gz", hash = "sha256:109cfd84b2becb72ac358ef5d498c5084917f252f1889362b2d5e74f13b2d88a", size = 136459, upload-time = "2026-08-26T05:16:14.59Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/f9/ab/2ac3e23e458bc83477be8cc3c34a1296c278c6d6329904ed8c05650adf35/pytrio-0.2.10.tar.gz", hash = "sha256:679bdcd4f4d340e90675bffb000b63df555818d25c22ae26bc3570aefe107c38", size = 143765, upload-time = "2026-11-22T13:29:36.222Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a2/32/7a319f0c826a83c4663b6c834f0543835b3c1c88d32b38c6b7274f8345eb/pytrio-0.2.9-py3-none-any.whl", hash = "sha256:09eb49535afd3fcf16b25643896224b77ca291e80552275c6693e348e4be3737", size = 200241, upload-time = "2026-08-26T05:16:13.084Z" },
+    { url = "https://files.pythonhosted.org/packages/ef/f7/138df6f19cb65416785356accb31e796d1a32726140aceabdeb1c3c68a34/pytrio-0.2.10-py3-none-any.whl", hash = "sha256:c28dd2db12271039854a3ebd63f0eadb12778c18209df295aa63807fde850609", size = 207398, upload-time = "2026-11-22T13:29:34.841Z" },
 ]
 
 [[package]]

@@ -10,7 +10,7 @@
 
 | 组件 | 跑在哪 | 负责什么 |
 | --- | --- | --- |
-| PyTRIO（`pytrio==0.2.9`） | 云端 | 前向、反向、优化器更新、采样、权重保存 |
+| PyTRIO（`pytrio==0.2.10`） | 云端 | 前向、反向、优化器更新、采样、权重保存 |
 | SwanLab（`swanlab==0.10.4`） | 云端 + 本地日志 | 指标曲线、超参数、终端输出 |
 | 本仓库的代码 | 本地 | 数据集、tokenizer、reward、训练循环，把上面两家串起来 |
 
@@ -62,7 +62,7 @@
    uv run python -c "from importlib.metadata import version; print(version('pytrio'), version('swanlab'))"
    ```
 
-   输出应该是 `0.2.9 0.10.4`，大于这个版本的都可以～
+   输出应该是 `0.2.10 0.10.4`，大于这个版本的都可以～
 
 5. 额外依赖按需装：跑 ALFWorld、TEMPO、AgentOPSD 三章需要 `uv sync --extra alfworld`，其余章节不用。这个 extra 依赖的 `textworld` 官方只提供 macOS / Linux 版本；ReTool 的本地沙箱和 Tournament-GRPO 的文件锁也用了 POSIX API。所以这几章在 Windows 原生环境跑不了，需要 WSL2（[安装文档](https://learn.microsoft.com/windows/wsl/install)）；其余章节可以原生运行。
 

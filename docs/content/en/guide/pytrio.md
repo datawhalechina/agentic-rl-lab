@@ -16,7 +16,7 @@ PyTRIO runs model training and sampling remotely while local scripts organize da
 3. Use the [GRPO quick start](/en/experiments/grpo/run.html) for a small GSM8K run. The current guide uses the synchronous `experiments/grpo/01-demo-sync.py` entry point.
 4. Inspect reward, the fraction of degenerate groups, completion length and training token counts. Keep the sampler weights path printed by the script.
 
-The repository currently pins `pytrio==0.2.9` and requires Python 3.13 or later. Use the locked environment for reproduction; check APIs and experimental results separately when trying another SDK version.
+The repository currently pins `pytrio==0.2.10` and requires Python 3.13 or later. Use the locked environment for reproduction; check APIs and experimental results separately when trying another SDK version.
 
 ## Choose a tutorial by task
 

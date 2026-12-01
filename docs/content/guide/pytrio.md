@@ -16,7 +16,7 @@ PyTRIO 将模型训练与采样放到远程服务，本地脚本组织数据、�
 3. 按 [GRPO 快速启动](/experiments/grpo/run.html)运行 GSM8K 小规模训练。当前指南使用 `experiments/grpo/01-demo-sync.py` 同步入口。
 4. 检查训练日志里的 reward、退化组比例、生成长度与训练 token 数，并保存程序输出的 sampler weights 路径。
 
-仓库当前锁定 `pytrio==0.2.9`，要求 Python 3.13 或以上。复现实验时优先使用仓库的锁定环境；想尝试其他 SDK 版本时，单独检查接口和实验结果。
+仓库当前锁定 `pytrio==0.2.10`，要求 Python 3.13 或以上。复现实验时优先使用仓库的锁定环境；想尝试其他 SDK 版本时，单独检查接口和实验结果。
 
 ## 按任务选择教程
 

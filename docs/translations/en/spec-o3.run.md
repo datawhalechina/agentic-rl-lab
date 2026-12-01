@@ -19,7 +19,7 @@ uv run swanlab login
 
 **Run all subsequent commands inside `experiments/spec-o3/`.** If you already have the repository, enter that directory and start with `uv sync --locked`.
 
-Python 3.13+ is required, with PyTRIO pinned to 0.2.9. Data, tool plotting and orchestration run locally; training and sampling use remote PyTRIO resources. SwanLab logs to the cloud by default. With `--swanlab-mode disabled`, you can skip SwanLab login.
+Python 3.13+ is required, with PyTRIO pinned to 0.2.10. Data, tool plotting and orchestration run locally; training and sampling use remote PyTRIO resources. SwanLab logs to the cloud by default. With `--swanlab-mode disabled`, you can skip SwanLab login.
 
 ## 2. Download and prepare data
 

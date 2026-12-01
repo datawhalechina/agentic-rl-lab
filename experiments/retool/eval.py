@@ -39,7 +39,7 @@ from rollout import RolloutConfig, rollout_batch_async
 from sandbox import LocalPythonSandbox
 
 
-trio.configure(sampling_timeout_seconds=18000,)  # 5 小时，足够多轮评测 30 道题
+# pytrio 0.2.10+ 采样走 SSE 流式 + keepalive 帧，默认 30 分钟帧空闲超时已覆盖长 rollout，无需设置总超时
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 DEFAULT_DATASET_PATH = SCRIPT_DIR.parent / "opsd" / "datasets" / "aime_2025"
