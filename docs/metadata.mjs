@@ -1,5 +1,11 @@
 // Page metadata is kept separate from the original research notes.
 export const metadata = {
+  'score-centering': {
+    author: { name: 'lujunlin-cn', url: 'https://github.com/lujunlin-cn' },
+    seoTitle: 'Score Centering 原理与复现：采样策略滞后时的梯度修正',
+    runDescription: '在小词表上核对梯度，运行 GSM8K 短训与固定集评测，再用延迟同步观测验证曲线。',
+    en: { subtitle: 'How stale sampling weights affect the gradient', seoTitle: 'Score Centering: Policy Gradients with a Stale Sampler', description: 'Compare IS, PPO, CISPO and two score-centered updates on GSM8K. Track probability ratios, validation drawdown and accuracy as sampling weights fall behind.', runDescription: 'Check gradients on a toy vocabulary, run short GSM8K experiments and evaluate checkpoints under delayed sampler updates.', tags: ['Off-policy training', 'Importance sampling'] },
+  },
   'getting-started': {
     seoTitle: '环境配置与基础概念：PyTRIO 与 SwanLab 注册登录、第一次训练',
     en: { subtitle: 'Environment setup and core concepts', seoTitle: 'Getting Started: Environment Setup, PyTRIO and SwanLab Login, First Training Run', description: 'Set up the uv environment, register and log in to PyTRIO and SwanLab, run your first training, and pick up the core concepts needed for the later chapters.', tags: ['Setup', 'Getting started'] },

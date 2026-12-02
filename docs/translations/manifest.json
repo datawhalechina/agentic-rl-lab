@@ -179,6 +179,18 @@
     "translatedAt": "2026-12-01",
     "engine": "English translation reviewed against source; original code and equations preserved"
   },
+  "docs/translations/en/score-centering.md": {
+    "source": "experiments/score-centering/readme.md",
+    "sourceSha256": "7fe8d22cb385c216fc8e520ec19b3dc7a08cf3c00f8cc4b6bacff5113c73ae8a",
+    "translatedAt": "2026-12-02",
+    "engine": "English translation of the chapter, with original commands and notation"
+  },
+  "docs/translations/en/score-centering.run.md": {
+    "source": "experiments/score-centering/start.md",
+    "sourceSha256": "3b767c1cced628f8cfa99f1964c28c70f267229169118866a69bcd43af6be9f5",
+    "translatedAt": "2026-12-02",
+    "engine": "English translation of the quick start, with original commands"
+  },
   "docs/translations/en/toolrl.md": {
     "source": "experiments/toolrl/readme.md",
     "sourceSha256": "941db306eff1010664a1b259dd74c936e77b09141ac012274c0fb86e50f90c98",

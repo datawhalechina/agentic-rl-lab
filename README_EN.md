@@ -68,6 +68,7 @@ This is a lab notebook and tutorial-style repository. I use [PyTRIO](https://pyt
 | [Search-R1](./experiments/search-r1/readme.md) | Reproduce multi-turn search RL with Qwen3.5-4B, PyTRIO, and switchable online search backends | [Read](https://datawhalechina.github.io/agentic-rl-lab/en/experiments/search-r1/) |
 | [ReTool](./experiments/retool/readme.md) | Reproduce code-interleaved Agentic RL with Qwen3.5-4B, PyTRIO, and a local code sandbox | [Read](https://datawhalechina.github.io/agentic-rl-lab/en/experiments/retool/) |
 | [ToolRL](./experiments/toolrl/readme.md) | Reproduce ToolRL with Qwen3.5-4B and PyTRIO, training single-step tool calls with a format reward and fine-grained correctness rewards | [Read](https://datawhalechina.github.io/agentic-rl-lab/en/experiments/toolrl/) |
+| [Score Centering](./experiments/score-centering/readme.md) | Compare IS, PPO, CISPO and two score-centered updates on GSM8K as the sampler falls behind the trainer | [Read](https://datawhalechina.github.io/agentic-rl-lab/en/experiments/score-centering/) |
 | [ALFWorld](./experiments/alfworld/readme.md) | Train a household agent with 12K-token long trajectories, a real TextWorld environment, and group-relative advantage | [Read](https://datawhalechina.github.io/agentic-rl-lab/en/experiments/alfworld/) |
 | [TEMPO](./experiments/tempo/readme.md) | Algorithm-level reproduction of macro-step optimization with a generative critic | [Read](https://datawhalechina.github.io/agentic-rl-lab/en/experiments/tempo/) |
 | [Spec-o3](https://github.com/datawhalechina/agentic-rl-lab/blob/main/experiments/spec-o3/readme.md) | Find stars with reinforcement learning: use SFT + GRPO to interleave spectral inspection, reasoning, and tool use | [Read](https://datawhalechina.github.io/agentic-rl-lab/en/experiments/spec-o3/) |
@@ -144,6 +145,7 @@ A quick shout-out to their open-source native-memory model, [MemT-1.0](https://g
 
 - [MRLE](https://github.com/mrle0429) (Beijing Jiaotong University): [Tournament-GRPO](./experiments/tournament-grpo/readme.md)
 - [Chen Zhanbo](https://github.com/2Anblo) (UIUC): [ToolRL](./experiments/toolrl/readme.md)
+- [lujunlin-cn](https://github.com/lujunlin-cn): [Score Centering](./experiments/score-centering/readme.md)
 
 Want to contribute to this repo? Welcome! Please read the [Contributing Guide](./CONTRIBUTING_EN.md) first: open an Issue proposal before starting a new algorithm chapter; fixes and docs improvements can go straight to a PR.
 

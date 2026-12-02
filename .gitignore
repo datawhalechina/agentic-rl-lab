@@ -260,6 +260,9 @@ experiments/toolrl/datasets/
 experiments/toolrl/eval-results/
 experiments/toolrl/rollouts/
 # Local experiment tracking artifacts
+experiments/score-centering/outputs/
+experiments/score-centering/**/*.drawio
+experiments/score-centering/swanlog/
 **/swanlog/*
 !**/swanlog/.gitignore
 *.swanlab
