@@ -26,7 +26,7 @@ uv run python experiments/grpo/01-demo-sync.py \
     --swanlab-mode online
 ```
 
-`02-demo-async.py` has the same logic as the synchronous version, except that it submits the rollouts for each question in a batch concurrently. It already adapts to the current PyTRIO 0.2.10 configuration parameters and can be run directly.
+`02-demo-async.py` has the same logic as the synchronous version, except that it submits the rollouts for each question in a batch concurrently. It already adapts to the current PyTRIO 0.2.11 configuration parameters and can be run directly.
 
 ## 3. Evaluate the run
 

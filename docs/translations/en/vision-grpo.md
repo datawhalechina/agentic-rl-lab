@@ -215,7 +215,7 @@ datum = trio.Datum(
 
 ## 3. How do I start training?
 
-Run all commands from the repository root. The project requires Python 3.13 or later and pins `pytrio==0.2.10`.
+Run all commands from the repository root. The project requires Python 3.13 or later and pins `pytrio==0.2.11`.
 
 ### 3.1 Install and log in
 

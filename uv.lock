@@ -51,7 +51,7 @@ requires-dist = [
     { name = "numpy", specifier = ">=2.5.1" },
     { name = "openai", specifier = ">=2.44.0" },
     { name = "python-dotenv", specifier = ">=1.2.2" },
-    { name = "pytrio", specifier = "==0.2.10" },
+    { name = "pytrio", specifier = "==0.2.11" },
     { name = "spacy", marker = "extra == 'alfworld'", specifier = "==3.8.13" },
     { name = "swanlab", specifier = "==0.10.4" },
     { name = "torch", specifier = ">=2.9.1", index = "https://download.pytorch.org/whl/cpu" },
@@ -2035,7 +2035,7 @@ wheels = [
 
 [[package]]
 name = "pytrio"
-version = "0.2.10"
+version = "0.2.11"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "click" },
@@ -2048,9 +2048,9 @@ dependencies = [
     { name = "tomli" },
     { name = "transformers" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/f9/ab/2ac3e23e458bc83477be8cc3c34a1296c278c6d6329904ed8c05650adf35/pytrio-0.2.10.tar.gz", hash = "sha256:679bdcd4f4d340e90675bffb000b63df555818d25c22ae26bc3570aefe107c38", size = 143765, upload-time = "2026-11-22T13:29:36.222Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/1e/a6/e2296c0722b4f5a68ed36698c58099f6df178a698ace7cf45d6eee0f1499/pytrio-0.2.11.tar.gz", hash = "sha256:ac26dd9a64fb2ae3a8784cad71c10ebacdf6f8b0523dc2771f978dcdb12bd7bb", size = 161308, upload-time = "2026-12-01T08:50:56.34Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/ef/f7/138df6f19cb65416785356accb31e796d1a32726140aceabdeb1c3c68a34/pytrio-0.2.10-py3-none-any.whl", hash = "sha256:c28dd2db12271039854a3ebd63f0eadb12778c18209df295aa63807fde850609", size = 207398, upload-time = "2026-11-22T13:29:34.841Z" },
+    { url = "https://files.pythonhosted.org/packages/ef/1f/caabacc5375fa9097e0a726ef234692fdb65b657e3ed8ae66222b93c2bbb/pytrio-0.2.11-py3-none-any.whl", hash = "sha256:22c7d7c554e5ceff56589c794a7cd635f6ef5c72205fc176772f190408543787", size = 234978, upload-time = "2026-12-01T08:50:54.826Z" },
 ]
 
 [[package]]

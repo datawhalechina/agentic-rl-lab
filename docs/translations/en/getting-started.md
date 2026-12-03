@@ -10,7 +10,7 @@ No GPU is needed at any point. Training and sampling run on PyTRIO's cloud GPUs;
 
 | Component | Where it runs | What it does |
 | --- | --- | --- |
-| PyTRIO (`pytrio==0.2.10`) | Cloud | Forward, backward, optimizer updates, sampling, weight storage |
+| PyTRIO (`pytrio==0.2.11`) | Cloud | Forward, backward, optimizer updates, sampling, weight storage |
 | SwanLab (`swanlab==0.10.4`) | Cloud + local logs | Metric curves, hyperparameters, terminal output |
 | This repository's code | Local | Datasets, tokenizer, rewards, training loop; wires the two services together |
 
@@ -62,7 +62,7 @@ So there are only three things to prepare: a Python >= 3.13 environment (managed
    uv run python -c "from importlib.metadata import version; print(version('pytrio'), version('swanlab'))"
    ```
 
-   The output should be `0.2.10 0.10.4`; newer versions are fine too.
+   The output should be `0.2.11 0.10.4`; newer versions are fine too.
 
 5. Install extras only when needed: the ALFWorld, TEMPO and AgentOPSD chapters require `uv sync --extra alfworld`; the other chapters do not. That extra depends on `textworld`, which ships macOS/Linux builds only; ReTool's local sandbox and Tournament-GRPO's file lock also use POSIX APIs. Those chapters cannot run natively on Windows — use WSL2 ([install guide](https://learn.microsoft.com/windows/wsl/install)). The remaining chapters run natively.
 

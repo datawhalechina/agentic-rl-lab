@@ -349,7 +349,7 @@ uv run trio login
 uv run swanlab login
 ```
 
-已有项目可直接在根目录执行 `uv sync --locked`，再进入 `experiments/spec-o3/`。**下面所有命令都在这个目录运行。** 项目使用 Python 3.13+、PyTRIO 0.2.10；本地负责数据处理、绘图和训练调度，模型训练与采样由远程服务执行。训练所需的认证使用 CLI 保存的登录信息。
+已有项目可直接在根目录执行 `uv sync --locked`，再进入 `experiments/spec-o3/`。**下面所有命令都在这个目录运行。** 项目使用 Python 3.13+、PyTRIO 0.2.11；本地负责数据处理、绘图和训练调度，模型训练与采样由远程服务执行。训练所需的认证使用 CLI 保存的登录信息。
 
 ### 8.2 先准备 SFT，再准备 RL 数据
 
