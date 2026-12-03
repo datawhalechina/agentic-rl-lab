@@ -88,6 +88,10 @@ export const metadata = {
     runDescription: '下载 rlla_4k 数据，运行 Qwen3.5-4B 的 ToolRL GRPO 训练，在留出 test 集与 BFCL Non-Live 上评测，并可选做奖励与 <think> 预填消融。',
     en: { subtitle: 'Learn to call tools through reward design alone', seoTitle: 'ToolRL Explained: Format and Fine-grained Correctness Rewards for Tool Calling', description: 'Split the tool-calling reward into a format check and tool-name, parameter-name and parameter-value correctness, train single-step calls over changing tool lists, and evaluate generalization on BFCL Non-Live.', runDescription: 'Download the rlla_4k data, run ToolRL GRPO training on Qwen3.5-4B, evaluate on the held-out test split and BFCL Non-Live, and optionally run the reward and <think> prefill ablations.', tags: ['Tool calling', 'Reward design'] },
   },
+  swegym: {
+    seoTitle: '用 Rondo-RL 在 SWE-Gym 上训练 Qwen3.5-4B 修 bug',
+    en: { subtitle: 'Teach Qwen3.5-4B to fix bugs in Codex', seoTitle: 'Training Qwen3.5-4B to Fix SWE-Gym Bugs with Rondo-RL', description: 'Train Qwen3.5-4B on 240 SWE-Gym tasks with Rondo-RL, using patch test results as GRPO rewards. Compare the base model and two training checkpoints on 15 evaluation tasks.', tags: ['Bug fixing', 'Harness RL'] },
+  },
 }
 
 export const englishGroups = {
