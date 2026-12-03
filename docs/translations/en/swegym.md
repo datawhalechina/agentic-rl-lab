@@ -1,5 +1,7 @@
 # Start your first Harness RL training run with 1,577 lines of code!
 
+![SWE-Gym + Rondo-RL: your first Harness RL training run with 1,577 lines of code](./images/Head.png)
+
 <div align="center">
   <a href="https://github.com/datawhalechina/agentic-rl-lab"><img alt="Agentic RL Lab" src="https://img.shields.io/badge/Datawhale-Agentic%20RL%20Lab-2563eb?style=flat"></a>
   <a href="https://www.zhihu.com/people/feng-qi-xia-pian"><img alt="Zhihu" src="https://img.shields.io/badge/Zhihu-知乎-4362f6?style=flat"></a>

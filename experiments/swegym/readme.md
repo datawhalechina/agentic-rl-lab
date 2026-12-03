@@ -1,5 +1,7 @@
 # 1577 行代码，开启你的第一次 Harness RL 训练！
 
+![](./images/Head.png)
+
 <div align="center">
   <a href="https://github.com/datawhalechina/agentic-rl-lab"><img alt="Agentic RL Lab" src="https://img.shields.io/badge/Datawhale-Agentic%20RL%20Lab-2563eb?style=flat"></a>
   <a href="https://www.zhihu.com/people/feng-qi-xia-pian"><img alt="知乎" src="https://img.shields.io/badge/Zhihu-知乎-4362f6?style=flat"></a>
