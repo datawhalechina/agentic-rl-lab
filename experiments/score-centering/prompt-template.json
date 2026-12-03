@@ -1,0 +1,4 @@
+{
+  "before_question": "<|im_start|>user\nHow many r's are in strawberry?Provide a numerical answer without units, written inside \\boxed{}.<|im_end|>\n<|im_start|>assistant\nLet's spell the word out and number all the letters: 1) s 2) t 3) r 4) a 5) w 6) b 7) e 8) r 9) r 10) y. We have r's at positions 3, 8, and 9. There are three r's. \\boxed{3}<|im_end|>\n<|im_start|>user\n",
+  "after_question": "Provide a numerical answer without units, written inside \\boxed{}.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
+}
