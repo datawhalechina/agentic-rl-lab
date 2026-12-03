@@ -27,7 +27,7 @@ export const chapters = [
   { id: 'spec-o3', number: '15', title: 'Spec-o3', subtitle: '用强化学习寻找天上的星星', group: 'frontiers', source: 'experiments/spec-o3/readme.md', start: 'experiments/spec-o3/start.md', description: '从 SFT 到 GRPO，让模型边看光谱、边思考、边调用工具完成天体候选审核。', tags: ['光谱分析', '多模态工具'] },
   { id: 'tournament-grpo', number: '16', title: 'Tournament-GRPO', subtitle: '让研究报告打一场淘汰赛', group: 'agents', source: 'experiments/tournament-grpo/readme.md', start: 'experiments/tournament-grpo/start.md', description: '让同题研究报告两两比赛，用淘汰赛胜场构造 GRPO 奖励，记录 PyTRIO 上的 20 步训练与独立评测。', tags: ['淘汰赛奖励', 'Deep Research'] },
   { id: 'toolrl', number: '17', title: 'ToolRL', subtitle: '只靠奖励设计学会调用工具', group: 'agents', source: 'experiments/toolrl/readme.md', start: 'experiments/toolrl/start.md', description: '把工具调用奖励拆成格式与工具名、参数名、参数值三级正确性，在每次都不同的工具列表上训练单步调用，并用 BFCL Non-Live 评测泛化。', tags: ['工具调用', '奖励设计'] },
-  { id: 'swegym', number: '18', title: 'SWE-Gym', subtitle: '让 Qwen3.5-4B 在 Codex 里学会修 bug', group: 'agents', source: 'experiments/swegym/readme.md', description: '用 Rondo-RL 在 240 道 SWE-Gym 任务上训练 Qwen3.5-4B，以补丁测试结果作为 GRPO 奖励，再用 15 道评测题比较基座和两次训练检查点的修复表现。', tags: ['代码修复', 'Harness RL'] },
+  { id: 'swegym', number: '18', title: 'SWE-Gym', subtitle: '1577 行代码，开启你的第一次 Harness RL 训练！', group: 'agents', source: 'experiments/swegym/readme.md', description: '用 Rondo-RL 在 240 道 SWE-Gym 任务上训练 Qwen3.5-4B，以补丁测试结果作为 GRPO 奖励，再用 15 道评测题比较基座和两次训练检查点的修复表现。', tags: ['代码修复', 'Harness RL'] },
 ]
 
 export const repoUrl = 'https://github.com/datawhalechina/agentic-rl-lab'

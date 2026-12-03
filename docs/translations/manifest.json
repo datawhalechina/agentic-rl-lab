@@ -193,7 +193,7 @@
   },
   "docs/translations/en/swegym.md": {
     "source": "experiments/swegym/readme.md",
-    "sourceSha256": "cecab1c93975381197a6136ff78343387dbc94713071eff7bc0a88a7c81388de",
+    "sourceSha256": "65d8c4074676a6cbe8a2292c884e1692192650b3d7ececc3eca0f3a6d8260e24",
     "translatedAt": "2026-12-03",
     "engine": "English translation reviewed against source; original code and equations preserved"
   }

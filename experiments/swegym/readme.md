@@ -1,4 +1,4 @@
-# 我写了个 Harness RL 框架，教 4B 模型修 bug
+# 1577 行代码，开启你的第一次 Harness RL 训练！
 
 <div align="center">
   <a href="https://github.com/datawhalechina/agentic-rl-lab"><img alt="Agentic RL Lab" src="https://img.shields.io/badge/Datawhale-Agentic%20RL%20Lab-2563eb?style=flat"></a>

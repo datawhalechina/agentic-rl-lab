@@ -1,4 +1,4 @@
-# I built a harness RL framework to teach a 4B model to fix bugs
+# Start your first Harness RL training run with 1,577 lines of code!
 
 <div align="center">
   <a href="https://github.com/datawhalechina/agentic-rl-lab"><img alt="Agentic RL Lab" src="https://img.shields.io/badge/Datawhale-Agentic%20RL%20Lab-2563eb?style=flat"></a>
