@@ -40,6 +40,13 @@ async function resolveUrl(raw, source, image = false, locale = 'zh') {
   const info = await stat(absolute).catch(() => null)
   if (!info) throw new Error(`Missing local target: ${source}: ${raw} -> ${relative}`)
   if (image || /\.(png|jpe?g|gif|svg|webp|avif)$/i.test(relative)) {
+    // English pages can use translated figures from public/<chapter>/.
+    const figure = relative.match(/^experiments\/([^/]+)\/images\/(.+)$/)
+    if (locale === 'en' && figure) {
+      const publicPath = `${figure[1]}/${figure[2]}`
+      const siteImage = await stat(path.join(content, 'public', publicPath)).catch(() => null)
+      if (siteImage?.isFile()) return '/' + publicPath.split('/').map(encodeURIComponent).join('/') + hash
+    }
     if (!copied.has(relative)) {
       await mkdir(path.dirname(path.join(media, relative)), { recursive: true })
       await copyFile(absolute, path.join(media, relative))

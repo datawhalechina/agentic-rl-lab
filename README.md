@@ -42,7 +42,7 @@
 
 1. 先把算法讲明白：它从哪篇论文来，解决什么问题，核心变量是什么。
 2. 再用可运行代码复现：数据、reward、loss、训练循环、SwanLab 记录都放在仓库里。
-3. 可能未来会做一个更友好和轻量的 Agent RL 和 Harness RL 训练框架～
+3. 我用 PyTRIO 写了一个轻量的 Harness RL 训练框架 [Rondo-RL](https://github.com/KMnO4-zx/Rondo-RL)。这次我把 Qwen3.5-4B 接进 Codex，让它学着修 GitHub issue。
 
 > *&emsp;&emsp;我曾经很想深入研究 Agentic RL，但我当时看到的训练方案，动不动就要 4 卡、8 卡，训推一体的复杂度、现有框架（verl、Slime、Areal）高耦合的工程代码，让我迟迟没有动手。后来接触到 Tinker 和 PyTrio 之后才愈发觉得 Train API 是一个面向未来的大模型基础设施，才有机会以极低的门槛把这些 Agentic RL 算法复现学会并跑起来。我复现这 14 篇 Agentic RL 论文中的算法只用了不到两个月时间。现在的论文对我而言，最核心的内容只有几行公式而已，这就是 Train API 的真正魅力，可以剥离所有噪声和干扰项，为研究员和学习者留下最为核心的算法内容。*
 
@@ -72,6 +72,7 @@
 | [TEMPO](./experiments/tempo/readme.md) | 算法级复现 macro-step 优化与生成式 critic | [阅读](https://datawhalechina.github.io/agentic-rl-lab/experiments/tempo/) |
 | [Spec-o3](https://github.com/datawhalechina/agentic-rl-lab/blob/main/experiments/spec-o3/readme.md) | 用强化学习找星星：通过 SFT + GRPO，让模型边看光谱、边思考、边调用工具 | [阅读](https://datawhalechina.github.io/agentic-rl-lab/experiments/spec-o3/) |
 | [Tournament-GRPO](./experiments/tournament-grpo/readme.md) | 让同题研究报告两两比赛，用淘汰赛胜场构造 GRPO 奖励 | [阅读](https://datawhalechina.github.io/agentic-rl-lab/experiments/tournament-grpo/) |
+| [SWE-Gym](./experiments/swegym/readme.md) | 用 Rondo-RL 跑 60 步 GRPO，让 Codex 里的 Qwen3.5-4B 根据补丁的测试结果学习修 bug | [阅读](https://datawhalechina.github.io/agentic-rl-lab/experiments/swegym/) |
 
 ## 学习建议
 
@@ -113,7 +114,7 @@ uv add \
   "numpy>=2.5.1" \
   "openai>=2.44.0" \
   "python-dotenv>=1.2.2" \
-  "pytrio==0.2.10" \
+  "pytrio==0.2.11" \
   "swanlab==0.10.4" \
   "torch>=2.9.1" \
   "torchvision>=0.27.1" \

@@ -19,7 +19,7 @@ uv run swanlab login
 
 **后续命令都在 `experiments/spec-o3/` 中执行。** 已有仓库时，直接进入这个目录，从 `uv sync --locked` 开始即可。
 
-项目要求 Python 3.13+，锁定 PyTRIO 0.2.10。本地负责数据、工具绘图和任务调度，模型训练与采样由 PyTRIO 远程执行。SwanLab 默认记录到云端；训练命令改用 `--swanlab-mode disabled` 时，可跳过 SwanLab 登录。
+项目要求 Python 3.13+，锁定 PyTRIO 0.2.11。本地负责数据、工具绘图和任务调度，模型训练与采样由 PyTRIO 远程执行。SwanLab 默认记录到云端；训练命令改用 `--swanlab-mode disabled` 时，可跳过 SwanLab 登录。
 
 ## 2. 下载并整理数据
 

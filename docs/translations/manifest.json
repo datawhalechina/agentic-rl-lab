@@ -7,8 +7,8 @@
   },
   "docs/translations/en/grpo.run.md": {
     "source": "experiments/grpo/start.md",
-    "sourceSha256": "e8400636f440efede9f349632d2551f0bfcdb590c5304b0f2248c37c0108e1f6",
-    "translatedAt": "2026-12-01",
+    "sourceSha256": "1a912b5359b4428f18a2458a945ef27fda2038b16106fc30efdf4e8c1097b98e",
+    "translatedAt": "2026-12-03",
     "engine": "Manual English translation; original code and equations preserved"
   },
   "docs/translations/en/medical-opd.run.md": {
@@ -61,26 +61,26 @@
   },
   "docs/translations/en/agentopsd.run.md": {
     "source": "experiments/agentopsd/start.md",
-    "sourceSha256": "66b54618978e0469976bcf086e60d324b9ae0d26ef12cbbf722f0a09c7c10ca1",
-    "translatedAt": "2026-12-01",
+    "sourceSha256": "78045fd6a42243d278ebf4a8c57bf519121a309b79b50cc015f32015ef7e4994",
+    "translatedAt": "2026-12-03",
     "engine": "Manual English translation; original code and equations preserved"
   },
   "docs/translations/en/spec-o3.run.md": {
     "source": "experiments/spec-o3/start.md",
-    "sourceSha256": "cf2f191b659d1b012e021e69c7a8e254af2cbb9820fa6d9d93747f77fb13a67c",
-    "translatedAt": "2026-12-01",
+    "sourceSha256": "33e5532374001e255dbec1a1d86cc6d24c3328c4d667c458c4713bb2eabf639c",
+    "translatedAt": "2026-12-03",
     "engine": "Manual English translation; original code and equations preserved"
   },
   "docs/translations/en/vision-grpo.md": {
     "source": "experiments/vision-grpo/readme.md",
-    "sourceSha256": "3c7379870ad31154054abb256e72f6d354ad4066d3670879d969dad139958f35",
-    "translatedAt": "2026-12-01",
+    "sourceSha256": "8253fd470475b23f4b11b2d42ebb2af7b12abf29ff8a5650f08f7c0640fc5673",
+    "translatedAt": "2026-12-03",
     "engine": "Manual English translation; original code and equations preserved"
   },
   "docs/translations/en/grpo.md": {
     "source": "experiments/grpo/readme.md",
-    "sourceSha256": "6d253cda98956faf92f77ea24d51297eebf71f7c5863f5e9659cd9a55376945d",
-    "translatedAt": "2026-12-01",
+    "sourceSha256": "5dd483cb55edf0f3dc7ecdd17efc7d8f4ca95b6954eda9fcaf2234e853c166b2",
+    "translatedAt": "2026-12-03",
     "engine": "TranslateGemma 12B with manual technical review; original code and equations preserved"
   },
   "docs/translations/en/gspo.md": {
@@ -103,8 +103,8 @@
   },
   "docs/translations/en/spec-o3.md": {
     "source": "experiments/spec-o3/readme.md",
-    "sourceSha256": "09b9b1420a272b1f8bca15dbdc0c1cf7b0d258177e6e7929ae7ad73fdea4e4e2",
-    "translatedAt": "2026-12-01",
+    "sourceSha256": "147308585ec77c623d186488e1569f57bffb0601f61449d08304fd826d4cd039",
+    "translatedAt": "2026-12-03",
     "engine": "Manual English translation; original code and equations preserved"
   },
   "docs/translations/en/agentopsd.md": {
@@ -175,8 +175,8 @@
   },
   "docs/translations/en/getting-started.md": {
     "source": "experiments/getting-started/readme.md",
-    "sourceSha256": "852983eed99150a52dee37014790b4617ffe260479854b2c31ffe0ffd39a7d85",
-    "translatedAt": "2026-12-01",
+    "sourceSha256": "384c4ff619363f82a95f30f7dae349c6b0e0840492a346d8e5673fef3ca73b02",
+    "translatedAt": "2026-12-03",
     "engine": "English translation reviewed against source; original code and equations preserved"
   },
   "docs/translations/en/toolrl.md": {
@@ -189,6 +189,12 @@
     "source": "experiments/toolrl/start.md",
     "sourceSha256": "5390cecc3f89eabc6f378041c923fd13fb451089e42837789892c09431e37b47",
     "translatedAt": "2026-11-28",
+    "engine": "English translation reviewed against source; original code and equations preserved"
+  },
+  "docs/translations/en/swegym.md": {
+    "source": "experiments/swegym/readme.md",
+    "sourceSha256": "cecab1c93975381197a6136ff78343387dbc94713071eff7bc0a88a7c81388de",
+    "translatedAt": "2026-12-03",
     "engine": "English translation reviewed against source; original code and equations preserved"
   }
 }

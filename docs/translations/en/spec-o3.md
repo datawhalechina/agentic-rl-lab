@@ -349,7 +349,7 @@ uv run trio login
 uv run swanlab login
 ```
 
-In an existing checkout, run `uv sync --locked` from the root, then enter `experiments/spec-o3/`. **All commands below run in that directory.** The project uses Python 3.13+ and PyTRIO 0.2.10. Local code handles data, plotting and orchestration; the remote service handles model training and sampling. Training uses authentication saved by the CLI.
+In an existing checkout, run `uv sync --locked` from the root, then enter `experiments/spec-o3/`. **All commands below run in that directory.** The project uses Python 3.13+ and PyTRIO 0.2.11. Local code handles data, plotting and orchestration; the remote service handles model training and sampling. Training uses authentication saved by the CLI.
 
 ### 8.2 Prepare SFT data before RL data
 
