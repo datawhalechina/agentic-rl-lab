@@ -42,7 +42,7 @@ This is a lab notebook and tutorial-style repository. I use [PyTRIO](https://pyt
 
 1. Explain each algorithm clearly first: which paper it comes from, what problem it solves, and what its core variables are.
 2. Then reproduce it with runnable code: data, reward, loss, training loop, and SwanLab tracking are all in this repo.
-3. Maybe build a friendlier and more lightweight training framework for Agent RL and Harness RL in the future~
+3. I built [Rondo-RL](https://github.com/KMnO4-zx/Rondo-RL), a lightweight harness RL framework that uses PyTRIO. For the SWE-Gym experiment, I plugged Qwen3.5-4B into Codex and trained it to fix bugs reported in GitHub issues.
 
 > *I had long wanted to dig deep into Agentic RL, but the training setups I saw at the time routinely called for four or eight GPUs. The complexity of combining training and inference, along with the tightly coupled code in existing frameworks such as verl, Slime, and Areal, kept me from getting started. After discovering Tinker and PyTRIO, I became increasingly convinced that Train APIs are infrastructure for the future of large language models. They gave me a way to reproduce, understand, and run these Agentic RL algorithms with an exceptionally low barrier to entry. I reproduced the algorithms from these 14 Agentic RL papers in less than two months. Now, when I read a paper, its essence comes down to just a few lines of equations. That is the real appeal of Train APIs: stripping away all the noise and distractions so researchers and learners can focus on the core algorithms.*
 
@@ -72,6 +72,7 @@ This is a lab notebook and tutorial-style repository. I use [PyTRIO](https://pyt
 | [TEMPO](./experiments/tempo/readme.md) | Algorithm-level reproduction of macro-step optimization with a generative critic | [Read](https://datawhalechina.github.io/agentic-rl-lab/en/experiments/tempo/) |
 | [Spec-o3](https://github.com/datawhalechina/agentic-rl-lab/blob/main/experiments/spec-o3/readme.md) | Find stars with reinforcement learning: use SFT + GRPO to interleave spectral inspection, reasoning, and tool use | [Read](https://datawhalechina.github.io/agentic-rl-lab/en/experiments/spec-o3/) |
 | [Tournament-GRPO](./experiments/tournament-grpo/readme.md) | Compare research reports for the same query in knockout tournaments and use wins as GRPO rewards | [Read](https://datawhalechina.github.io/agentic-rl-lab/en/experiments/tournament-grpo/) |
+| [SWE-Gym](./experiments/swegym/readme.md) | Train Qwen3.5-4B in Codex with Rondo-RL for 60 GRPO steps, using patch test results as the reward for fixing bugs | [Read](https://datawhalechina.github.io/agentic-rl-lab/en/experiments/swegym/) |
 
 ## Suggested Learning Path
 
