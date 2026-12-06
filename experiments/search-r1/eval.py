@@ -14,7 +14,7 @@ uv run python eval.py \
 
 import argparse
 import json
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
 
@@ -333,6 +333,13 @@ def main(args: argparse.Namespace) -> None:
                         config,
                         progress_callback=update_progress,
                     )
+                trajectory_counts = Counter(item.question_index for item in batch_trajectories)
+                for question_index, example in enumerate(batch):
+                    count = trajectory_counts[question_index]
+                    if count != 1:
+                        raise RuntimeError(
+                            f"Search-R1 题目 {example.id} 期望 1 条轨迹，实际返回 {count} 条"
+                        )
                 trajectories.extend(batch_trajectories)
 
                 # 每完成一批就立即落盘逐题结果，便于中途检查已完成的轨迹。
