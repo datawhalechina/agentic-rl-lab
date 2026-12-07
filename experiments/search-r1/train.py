@@ -245,10 +245,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--start-step",
         type=int,
-        default=0,
+        default=None,
         help=(
             "Steps already trained in --resume-state (e.g. 20 for a "
-            "*-step-20-state); training continues from there"
+            "*-step-20-state); required with --resume-state"
         ),
     )
     parser.add_argument(
@@ -387,9 +387,13 @@ def parse_args() -> argparse.Namespace:
         help="SwanLab 日志模式",
     )
     args = parser.parse_args()
-    if args.start_step and not args.resume_state:
+    if args.resume_state and args.start_step is None:
+        parser.error("--resume-state requires --start-step (steps already trained)")
+    if args.start_step is None:
+        args.start_step = 0
+    elif not args.resume_state:
         parser.error("--start-step requires --resume-state")
-    if args.start_step < 0 or (args.start_step and args.start_step >= args.max_steps):
+    elif not 0 <= args.start_step < args.max_steps:
         parser.error("--start-step must be >= 0 and smaller than --max-steps")
     return args
 
