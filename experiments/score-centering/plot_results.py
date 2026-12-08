@@ -73,26 +73,33 @@ def pressure(stage, target):
     interval = read(stage / "calibration.json")["decision"]["interval"]
     if interval is None:
         raise ValueError("Calibration did not select a pressure interval.")
+    validation_steps = list(range(0, 65, 4))
+    update_steps = list(range(1, 65))
+    series = {}
+    for method in STYLES:
+        path = stage / f"staleness-v2-{method}-i{interval}-s31415.json"
+        if not path.is_file():
+            raise FileNotFoundError(f"Missing {METHODS[method]} pressure run: {path}")
+        r = read(path)
+        if not r.get("finished"):
+            raise ValueError(f"Unfinished {METHODS[method]} pressure run: {path}")
+        val = r["validation"]
+        effective = [b for b in r["history"] if "train/ratio_p99" in b]
+        if [v["updates"] for v in val] != validation_steps:
+            raise ValueError(f"Incomplete validation curve for {METHODS[method]}: {path}")
+        if [b["train/effective_updates"] for b in effective] != update_steps:
+            raise ValueError(f"Incomplete training curve for {METHODS[method]}: {path}")
+        correct = [sum(a["correct"] for a in v["answers"]) for v in val]
+        series[method] = correct, effective
+
     fig, ax = plt.subplots(figsize=(9.6, 4.2), layout="constrained")
     ratios, (ratio_ax, fraction_ax) = plt.subplots(2, 1, sharex=True, figsize=(9.6, 5.8), layout="constrained")
     for method, style in STYLES.items():
-        path = stage / f"staleness-v2-{method}-i{interval}-s31415.json"
-        if method == "sc" and not path.exists():
-            continue  # Earlier review bundles contain only the two CISPO runs.
-        r = read(path)
-        if method == "sc" and not r.get("finished"):
-            continue
-        val = r["validation"]
-        u = [v["updates"] for v in val]
-        assert r["finished"] and u == list(range(0, 65, 4))
-        correct = [sum(a["correct"] for a in v["answers"]) for v in val]
-        ax.plot(u, correct, linewidth=2.2, markersize=6, label=METHODS[method], **style)
-        effective = [b for b in r["history"] if "train/ratio_p99" in b]
-        updates = [b["train/effective_updates"] for b in effective]
-        assert updates == list(range(1, 65))
-        ratio_ax.plot(updates, [b["train/ratio_p99"] for b in effective], linewidth=1.5, markersize=3.2,
+        correct, effective = series[method]
+        ax.plot(validation_steps, correct, linewidth=2.2, markersize=6, label=METHODS[method], **style)
+        ratio_ax.plot(update_steps, [b["train/ratio_p99"] for b in effective], linewidth=1.5, markersize=3.2,
                       label=METHODS[method], **style)
-        fraction_ax.plot(updates, [b["train/ratio_above_cap"] for b in effective],
+        fraction_ax.plot(update_steps, [b["train/ratio_above_cap"] for b in effective],
                          linewidth=1.5, markersize=3.2, **style)
     bottom = 2 * int(ax.dataLim.ymin // 2)
     ax.set(yticks=np.arange(bottom,33,2), ylim=(bottom-.4,32.4), ylabel="Correct validation answers (out of 32)")
