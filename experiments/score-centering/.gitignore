@@ -1,0 +1,5 @@
+/outputs/
+/swanlog/
+__pycache__/
+*.pyc
+*.drawio
