@@ -47,6 +47,8 @@ Agentic RL Lab 的多轮章节从不同环境切入：[Search-R1](/experiments/s
 ### 内容贡献者
 
 - [MRLE](https://github.com/mrle0429)（北京交通大学）：[Tournament-GRPO](/experiments/tournament-grpo/)
+- [陈展博](https://github.com/2Anblo)（UIUC）：[ToolRL](/experiments/toolrl/)
+- [陆俊林](https://github.com/lujunlin-cn)（云南大学）：[Score Centering](/experiments/score-centering/)
 
 ## 每篇实验里有什么
 

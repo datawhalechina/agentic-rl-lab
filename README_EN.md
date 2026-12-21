@@ -73,6 +73,7 @@ This is a lab notebook and tutorial-style repository. I use [PyTRIO](https://pyt
 | [Spec-o3](https://github.com/datawhalechina/agentic-rl-lab/blob/main/experiments/spec-o3/readme.md) | Find stars with reinforcement learning: use SFT + GRPO to interleave spectral inspection, reasoning, and tool use | [Read](https://datawhalechina.github.io/agentic-rl-lab/en/experiments/spec-o3/) |
 | [Tournament-GRPO](./experiments/tournament-grpo/readme.md) | Compare research reports for the same query in knockout tournaments and use wins as GRPO rewards | [Read](https://datawhalechina.github.io/agentic-rl-lab/en/experiments/tournament-grpo/) |
 | [SWE-Gym](./experiments/swegym/readme.md) | Train Qwen3.5-4B in Codex with Rondo-RL for 60 GRPO steps, using patch test results as the reward for fixing bugs | [Read](https://datawhalechina.github.io/agentic-rl-lab/en/experiments/swegym/) |
+| [Score Centering](./experiments/score-centering/readme.md) | Reproduce Score Centering under delayed sampler sync on GSM8K and compare SC, CISPO, and CISPO + SC | [Read](https://datawhalechina.github.io/agentic-rl-lab/en/experiments/score-centering/) |
 
 ## Suggested Learning Path
 
@@ -145,6 +146,7 @@ A quick shout-out to their open-source native-memory model, [MemT-1.0](https://g
 
 - [MRLE](https://github.com/mrle0429) (Beijing Jiaotong University): [Tournament-GRPO](./experiments/tournament-grpo/readme.md)
 - [Chen Zhanbo](https://github.com/2Anblo) (UIUC): [ToolRL](./experiments/toolrl/readme.md)
+- [Lu Junlin](https://github.com/lujunlin-cn) (Yunnan University): [Score Centering](./experiments/score-centering/readme.md)
 
 Want to contribute to this repo? Welcome! Please read the [Contributing Guide](./CONTRIBUTING_EN.md) first: open an Issue proposal before starting a new algorithm chapter; fixes and docs improvements can go straight to a PR.
 

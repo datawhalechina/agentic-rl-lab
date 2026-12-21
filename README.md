@@ -73,6 +73,7 @@
 | [Spec-o3](https://github.com/datawhalechina/agentic-rl-lab/blob/main/experiments/spec-o3/readme.md) | 用强化学习找星星：通过 SFT + GRPO，让模型边看光谱、边思考、边调用工具 | [阅读](https://datawhalechina.github.io/agentic-rl-lab/experiments/spec-o3/) |
 | [Tournament-GRPO](./experiments/tournament-grpo/readme.md) | 让同题研究报告两两比赛，用淘汰赛胜场构造 GRPO 奖励 | [阅读](https://datawhalechina.github.io/agentic-rl-lab/experiments/tournament-grpo/) |
 | [SWE-Gym](./experiments/swegym/readme.md) | 用 Rondo-RL 跑 60 步 GRPO，让 Codex 里的 Qwen3.5-4B 根据补丁的测试结果学习修 bug | [阅读](https://datawhalechina.github.io/agentic-rl-lab/experiments/swegym/) |
+| [Score Centering](./experiments/score-centering/readme.md) | 用延迟同步制造采样器与训练器失配，复现 Score Centering 并与 CISPO 比较 | [阅读](https://datawhalechina.github.io/agentic-rl-lab/experiments/score-centering/) |
 
 ## 学习建议
 

@@ -196,5 +196,17 @@
     "sourceSha256": "820bc9d2d5b3044ad22fd2a8d7c11347db1d7bd5f919f3c8d7191df4795e7840",
     "translatedAt": "2026-12-03",
     "engine": "English translation reviewed against source; original code and equations preserved"
+  },
+  "docs/translations/en/score-centering.md": {
+    "source": "experiments/score-centering/readme.md",
+    "sourceSha256": "504504c1d3937cef5a2c270b1c1c07db83fe0b0b6e2a9abba73bb437ac82fc5e",
+    "translatedAt": "2026-12-21",
+    "engine": "English translation reviewed against source; original code and equations preserved"
+  },
+  "docs/translations/en/score-centering.run.md": {
+    "source": "experiments/score-centering/start.md",
+    "sourceSha256": "c59268f243499016ff898a1f881a462c039a2ffbc609339e2dcbeb475c553ac9",
+    "translatedAt": "2026-12-21",
+    "engine": "English translation reviewed against source; original code and equations preserved"
   }
 }

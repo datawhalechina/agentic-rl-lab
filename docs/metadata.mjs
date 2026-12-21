@@ -92,6 +92,12 @@ export const metadata = {
     seoTitle: '1577 行代码，开启你的第一次 Harness RL 训练！',
     en: { subtitle: 'Start your first Harness RL training run with 1,577 lines of code!', seoTitle: 'Start your first Harness RL training run with 1,577 lines of code!', description: 'Train Qwen3.5-4B on 240 SWE-Gym tasks with Rondo-RL, using patch test results as GRPO rewards. Compare the base model and two training checkpoints on 15 evaluation tasks.', tags: ['Bug fixing', 'Harness RL'] },
   },
+  'score-centering': {
+    author: { name: 'lujunlin-cn', url: 'https://github.com/lujunlin-cn' },
+    seoTitle: 'Score Centering 原理与复现：采样器与训练器失配下的策略梯度修正',
+    runDescription: '配置 PyTRIO 与 SwanLab 环境，运行 GSM8K 上的 SC、CISPO、CISPO + SC 首轮训练，以及校准与同步延迟压力实验，并离线复算和重绘结果。',
+    en: { subtitle: 'Where gradients go when sampler and trainer drift apart', seoTitle: 'Score Centering Explained: Policy Gradient Correction under Sampler-Trainer Mismatch', description: 'Create sampler-trainer mismatch on GSM8K by delaying weight syncs, derive the Score Centering gradient correction, and compare SC, CISPO, and CISPO + SC in training and evaluation.', runDescription: 'Set up PyTRIO and SwanLab, run first-round SC, CISPO, and CISPO + SC training on GSM8K plus staleness calibration and delayed-sync stress runs, and recompute and replot the results offline.', tags: ['Policy gradients', 'Training stability'] },
+  },
 }
 
 export const englishGroups = {

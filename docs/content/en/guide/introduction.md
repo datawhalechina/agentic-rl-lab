@@ -47,6 +47,8 @@ This lab is maintained by [KMnO4-zx](https://github.com/KMnO4-zx). Notes link to
 ### Content Contributors
 
 - [MRLE](https://github.com/mrle0429) (Beijing Jiaotong University): [Tournament-GRPO](/en/experiments/tournament-grpo/)
+- [Chen Zhanbo](https://github.com/2Anblo) (UIUC): [ToolRL](/en/experiments/toolrl/)
+- [Lu Junlin](https://github.com/lujunlin-cn) (Yunnan University): [Score Centering](/en/experiments/score-centering/)
 
 ## What an experiment note contains
 
