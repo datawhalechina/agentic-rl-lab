@@ -235,7 +235,10 @@ def main(args: argparse.Namespace) -> None:
             f"评估输出已存在: {args.output}；如需覆盖请增加 --overwrite-output"
         )
 
-    service_client = trio.ServiceClient()
+    service_client = trio.ServiceClient(
+        display_name=f"{args.swanlab_project}-eval",
+        description="ALFWorld 评测会话：使用统一工具协议评测基座模型或 sampler weights。",
+    )
     sampling_client = service_client.create_sampling_client(
         base_model=args.base_model,
         model_path=args.model_path,

@@ -193,7 +193,10 @@ async def evaluate(args: argparse.Namespace) -> None:
     examples = load_examples(args.data)
     if args.limit > 0:
         examples = examples[: args.limit]
-    service_client = trio.ServiceClient()
+    service_client = trio.ServiceClient(
+        display_name="agentic-rl-lab-toolrl-eval",
+        description="ToolRL 评测会话：在留出测试集上评测基座模型或训练后的 sampler weights。",
+    )
     sampling_client = await service_client.create_sampling_client_async(
         base_model=args.base_model,
         model_path=args.model_path,

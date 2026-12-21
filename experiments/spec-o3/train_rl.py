@@ -167,13 +167,22 @@ async def save_checkpoint(client, name):
 async def main(args):
     # 1. 加载 RL 训练集，从 state 恢复基模、LoRA 配置和训练权重。
     rows = [json.loads(line) for line in args.data.read_text().splitlines()]
-    service = trio.ServiceClient()
+    service = trio.ServiceClient(
+        display_name=f"{args.project_name}-rl",
+        description="Spec-o3 阶段二 RL 训练会话：从 SFT state 进行多轮工具轨迹 GRPO。",
+    )
     if args.resume_optimizer:
         client = await service.create_training_client_from_state_with_optimizer_async(
             args.state_path,
+            display_name=f"{args.project_name}-rl-train",
+            description="从检查点恢复模型与优化器状态，继续 Spec-o3 多轮工具轨迹 GRPO 训练。",
         )
     else:
-        client = await service.create_training_client_from_state_async(args.state_path)
+        client = await service.create_training_client_from_state_async(
+            args.state_path,
+            display_name=f"{args.project_name}-rl-train",
+            description="从 SFT 检查点加载权重，开始 Spec-o3 多轮工具轨迹 GRPO 训练。",
+        )
 
     tokenizer = AutoTokenizer.from_pretrained(
         client.model_id,

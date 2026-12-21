@@ -533,14 +533,19 @@ async def train(args: argparse.Namespace) -> None:
     print("The source state will be cloned before any C-Eval OPD update.")
     print("answer_idx is ignored; C-Eval test data are not loaded by this training script.")
 
-    service_client = trio.ServiceClient()
+    service_client = trio.ServiceClient(
+        display_name=f"{args.swanlab_project}-ceval-opd-async",
+        description="Medical OPD 阶段三 C-Eval 异步蒸馏会话：Base Teacher -> Medical OPD Student。",
+    )
     swanlab_run = None
     try:
         swanlab_run = start_swanlab(args, len(rows), total_steps)
 
         print("Loading Medical OPD weights into a temporary TrainingClient...")
         source_client = await service_client.create_training_client_from_state_async(
-            path=args.student_state_path
+            path=args.student_state_path,
+            display_name=f"{args.swanlab_project}-ceval-opd-source-clone",
+            description="加载阶段二 Medical OPD 状态并克隆隔离副本，用于阶段三 C-Eval OPD 续训。",
         )
         source_copy_state_path = await save_source_state_copy_async(
             training_client=source_client,
@@ -551,7 +556,9 @@ async def train(args: argparse.Namespace) -> None:
 
         print("Creating the stage-3 TrainingClient from the source-copy state...")
         training_client = await service_client.create_training_client_from_state_async(
-            path=source_copy_state_path
+            path=source_copy_state_path,
+            display_name=f"{args.swanlab_project}-ceval-opd-async-train",
+            description="异步模式阶段三 C-Eval OPD：用 Base Teacher 恢复 Medical OPD Student 的通用能力。",
         )
         initial_state_path, initial_weights_path = await save_checkpoint_async(
             training_client=training_client,

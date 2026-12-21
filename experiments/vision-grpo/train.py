@@ -331,11 +331,16 @@ async def main(args: argparse.Namespace) -> None:
     print(f"加载 GeoQA train 数据：{len(train_data)} 条")
     print(f"PyTRIO：{version('pytrio')}")
 
-    service_client = trio.ServiceClient()
+    service_client = trio.ServiceClient(
+        display_name=args.swanlab_project,
+        description="Vision GRPO 训练会话：基于 GeoQA 的多模态 RLVR 训练。",
+    )
     training_client = await service_client.create_lora_training_client_async(
         base_model=args.base_model,
         rank=args.lora_rank,
         seed=args.seed,
+        display_name=f"{args.swanlab_project}-train",
+        description="在 GeoQA 几何视觉问答数据集上运行多模态 LoRA GRPO 训练。",
     )
     tokenizer = training_client.get_tokenizer()
     image_processor = AutoImageProcessor.from_pretrained(

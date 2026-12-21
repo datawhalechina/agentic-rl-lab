@@ -423,10 +423,15 @@ def main(config: GRPOConfig) -> None:
         )
 
     print("Creating PyTRIO clients...")
-    service_client = trio.ServiceClient()
+    service_client = trio.ServiceClient(
+        display_name=config.swanlab_project,
+        description="GRPO 教学版实验会话：使用内置 importance_sampling / ppo 损失。",
+    )
     training_client = service_client.create_lora_training_client(
         base_model=config.base_model,
         rank=config.lora_rank,
+        display_name=f"{config.swanlab_project}-train",
+        description="使用 PyTRIO 内置 importance_sampling / ppo 损失在 GSM8K 上训练 LoRA 模型。",
     )
     tokenizer = training_client.get_tokenizer()
 

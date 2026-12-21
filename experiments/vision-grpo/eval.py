@@ -74,7 +74,10 @@ def parse_response(response: Any, tokenizer: Any) -> tuple[str, str | None]:
 
 async def main(args: argparse.Namespace) -> None:
     eval_data = load_eval_data(args.dataset_dir.expanduser().resolve(), args.limit)
-    service_client = trio.ServiceClient()
+    service_client = trio.ServiceClient(
+        display_name="agentic-rl-lab-vision-grpo-eval",
+        description="Vision GRPO 评测会话：在固定 100 条 GeoQA 测试样本上评测模型。",
+    )
     sampling_client = await service_client.create_sampling_client_async(
         base_model=args.base_model,
         model_path=args.model_path,

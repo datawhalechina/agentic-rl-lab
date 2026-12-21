@@ -557,10 +557,15 @@ def main(config: GRPOConfig) -> None:
         )
 
     print("Creating PyTRIO clients...")
-    service_client = trio.ServiceClient()
+    service_client = trio.ServiceClient(
+        display_name=f"{config.swanlab_project}-sync",
+        description="GRPO 同步版实验会话：基于 GSM8K 的组相对策略优化。",
+    )
     training_client = service_client.create_lora_training_client(
         base_model=config.base_model,
         rank=config.lora_rank,
+        display_name=f"{config.swanlab_project}-sync-train",
+        description="同步模式 GRPO：在 GSM8K 数学推理数据集上训练 LoRA 模型。",
     )
     tokenizer = training_client.get_tokenizer()
 

@@ -284,7 +284,10 @@ def summarize(results: list[dict[str, Any]], args: argparse.Namespace) -> dict[s
 async def evaluate(args: argparse.Namespace) -> None:
     """创建采样客户端，并发评测全部题目并落盘。"""
     entries = [entry for category in args.categories for entry in load_category(category, args.limit)]
-    service_client = trio.ServiceClient()
+    service_client = trio.ServiceClient(
+        display_name="agentic-rl-lab-toolrl-bfcl-eval",
+        description="ToolRL BFCL 评测会话：在 BFCL Non-Live 子集上评测工具调用能力。",
+    )
     sampling_client = await service_client.create_sampling_client_async(
         base_model=args.base_model,
         model_path=args.model_path,

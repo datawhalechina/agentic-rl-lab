@@ -752,11 +752,16 @@ def main(args: argparse.Namespace) -> None:
         args.seed,
         max_games=args.max_train_games,
     )
-    service_client = trio.ServiceClient()
+    service_client = trio.ServiceClient(
+        display_name=args.swanlab_project,
+        description="TEMPO 训练会话：基于 ALFWorld 的 macro-step 粒度 actor-critic 训练。",
+    )
     training_client = service_client.create_lora_training_client(
         base_model=args.base_model,
         rank=args.lora_rank,
         seed=args.seed,
+        display_name=f"{args.swanlab_project}-train",
+        description="在纯文本 ALFWorld 环境中以 TEMPO macro-step actor-critic 训练 LoRA 策略。",
     )
     tokenizer = training_client.get_tokenizer()
 

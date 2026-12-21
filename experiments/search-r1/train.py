@@ -413,16 +413,23 @@ def main(args: argparse.Namespace) -> None:
         raise ValueError("训练数据为空，请先运行 prepare_data.py")
 
     # 有 state 就恢复完整训练状态，否则从基础模型新建一个 LoRA 训练客户端。
-    service_client = trio.ServiceClient()
+    service_client = trio.ServiceClient(
+        display_name=args.swanlab_project,
+        description="Search-R1 训练会话：基于可切换搜索后端的多轮检索 RL。",
+    )
     if args.resume_state:
         training_client = service_client.create_training_client_from_state(
-            args.resume_state
+            args.resume_state,
+            display_name=f"{args.swanlab_project}-train",
+            description="从已有状态恢复并在多轮搜索环境中继续训练 Search-R1 LoRA 模型。",
         )
     else:
         training_client = service_client.create_lora_training_client(
             base_model=args.base_model,
             rank=args.lora_rank,
             seed=args.seed,
+            display_name=f"{args.swanlab_project}-train",
+            description="从基础模型出发，在多轮搜索环境中通过 GRPO 训练 Search-R1 LoRA 模型。",
         )
 
     # tokenizer 来自训练客户端，保证 rollout、训练 Datum 使用完全相同的分词方式。

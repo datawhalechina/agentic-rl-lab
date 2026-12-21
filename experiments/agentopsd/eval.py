@@ -220,7 +220,10 @@ def main(args: argparse.Namespace) -> None:
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
 
-    service_client = trio.ServiceClient()
+    service_client = trio.ServiceClient(
+        display_name=f"{args.swanlab_project}-eval",
+        description="AgentOPSD 评测会话：在不注入技能的纯文本 ALFWorld 上评测基座模型或 checkpoint。",
+    )
     supported_models = [str(model) for model in service_client.get_supported_models()]
     sampling_client = service_client.create_sampling_client(
         base_model=args.base_model,

@@ -306,7 +306,10 @@ def summarize(
 async def evaluate(args: argparse.Namespace) -> None:
     """创建 PyTRIO 采样客户端，并发完成评测和结果落盘。"""
     dataset = load_aime25(args.dataset_path, args.limit)
-    service_client = trio.ServiceClient()
+    service_client = trio.ServiceClient(
+        display_name="agentic-rl-lab-opsd-eval",
+        description="OPSD 评测会话：在 AIME 2025 上评测基座模型或 OPSD sampler weights。",
+    )
     sampling_client = await service_client.create_sampling_client_async(
         base_model=args.base_model,
         model_path=args.model_path,

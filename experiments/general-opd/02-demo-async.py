@@ -347,7 +347,10 @@ async def main(args: argparse.Namespace) -> None:
     dataset = load_deepmath(args)
     print(f"Loaded {len(dataset)} DeepMath prompts")
 
-    service_client = trio.ServiceClient()
+    service_client = trio.ServiceClient(
+        display_name=f"{args.swanlab_project}-general-async",
+        description="General OPD 异步版实验会话：基于 DeepMath-103K 的在线策略蒸馏。",
+    )
     swanlab_run = None
 
     try:
@@ -357,6 +360,8 @@ async def main(args: argparse.Namespace) -> None:
             base_model=args.base_model,
             rank=args.lora_rank,
             seed=args.seed,
+            display_name=f"{args.swanlab_project}-general-async-train",
+            description="异步模式 General OPD：在 DeepMath-103K 上并发采样并以 Teacher reverse-KL 蒸馏 LoRA Student。",
         )
         tokenizer = training_client.get_tokenizer()
 

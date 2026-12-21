@@ -271,7 +271,10 @@ def summarize(
 async def evaluate(args: argparse.Namespace) -> None:
     """创建采样 client，完成 AIME25 评测并落盘。"""
     dataset = load_aime25(args.dataset_path, args.limit)
-    service_client = trio.ServiceClient()
+    service_client = trio.ServiceClient(
+        display_name="agentic-rl-lab-dapo-eval",
+        description="DAPO 评测会话：在 AIME25 上评测基座模型或 PyTRIO LoRA sampler weights。",
+    )
     client_kwargs = {"base_model": args.base_model}
     if args.model_path is not None:
         client_kwargs["model_path"] = args.model_path

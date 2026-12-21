@@ -78,7 +78,10 @@ def generate(args):
               "batch_size": args.batch_size, "rollout": asdict(rollout), "search_count": tools.search_count}
     write_json(args.output_dir / "config.json", config)
 
-    sampler = trio.ServiceClient().create_sampling_client(base_model=args.base_model, model_path=args.model_path)
+    sampler = trio.ServiceClient(
+        display_name="tournament-grpo-eval",
+        description="Tournament-GRPO 评测会话：Deep Research Bench 报告生成与 RACE 评测。",
+    ).create_sampling_client(base_model=args.base_model, model_path=args.model_path)
     tokenizer = sampler.get_tokenizer()
     path = args.output_dir / "trajectories.jsonl"
     records = load_jsonl(path)

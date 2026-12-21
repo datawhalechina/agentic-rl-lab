@@ -93,11 +93,16 @@ async def main(args: argparse.Namespace) -> None:
         records = records[: args.max_samples]
     print(f"训练数据：{len(records)} 条 | PyTRIO：{version('pytrio')}")
 
-    service_client = trio.ServiceClient()
+    service_client = trio.ServiceClient(
+        display_name=args.swanlab_project,
+        description="PyTRIO-Jev 判别决策模型训练会话：异步 LoRA masked SFT。",
+    )
     training_client = await service_client.create_lora_training_client_async(
         base_model=args.base_model,
         rank=args.lora_rank,
         seed=args.seed,
+        display_name=f"{args.swanlab_project}-train",
+        description="在固定候选决策数据上执行 marker 前一位置稀疏监督的异步 LoRA SFT。",
     )
     encoder = Encoder(training_client.get_tokenizer())
     adam_params = trio.AdamParams(learning_rate=args.learning_rate)

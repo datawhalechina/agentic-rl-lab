@@ -392,11 +392,16 @@ def main(args: argparse.Namespace) -> None:
     if not examples:
         raise ValueError("训练数据为空，请先运行 prepare_data.py")
 
-    service_client = trio.ServiceClient()
+    service_client = trio.ServiceClient(
+        display_name=args.swanlab_project,
+        description="ToolRL 训练会话：单步工具调用与细粒度规则奖励 GRPO。",
+    )
     training_client = service_client.create_lora_training_client(
         base_model=args.base_model,
         rank=args.lora_rank,
         seed=args.seed,
+        display_name=f"{args.swanlab_project}-train",
+        description="在单步工具调用任务上使用细粒度规则奖励与 GRPO 训练 LoRA 模型。",
     )
     tokenizer = training_client.get_tokenizer()
 

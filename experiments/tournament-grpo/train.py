@@ -227,12 +227,25 @@ def main(args: argparse.Namespace) -> None:
     start_step = checkpoint["step"] if checkpoint else 0
 
     tokenizer = AutoTokenizer.from_pretrained(args.base_model)
-    service = trio.ServiceClient()
+    service = trio.ServiceClient(
+        display_name=args.swanlab_project,
+        description="Tournament-GRPO 训练会话：淘汰赛奖励 + 格式奖励与 PPO 损失。",
+    )
     if checkpoint:
         # state 同时包含 LoRA 权重和 AdamW 状态。
-        trainer = service.create_training_client_from_state_with_optimizer(checkpoint["state_path"])
+        trainer = service.create_training_client_from_state_with_optimizer(
+            checkpoint["state_path"],
+            display_name=f"{args.swanlab_project}-train",
+            description="从检查点恢复模型与优化器状态，继续 Tournament-GRPO LoRA 训练。",
+        )
     else:
-        trainer = service.create_lora_training_client(base_model=args.base_model, rank=args.lora_rank, seed=args.seed)
+        trainer = service.create_lora_training_client(
+            base_model=args.base_model,
+            rank=args.lora_rank,
+            seed=args.seed,
+            display_name=f"{args.swanlab_project}-train",
+            description="使用淘汰赛奖励与组内标准化 advantage 训练 Tournament-GRPO LoRA 模型。",
+        )
     adam = trio.AdamParams(
         learning_rate=args.learning_rate, beta1=0.9, beta2=0.999, eps=1e-8, weight_decay=0.01, grad_clip_norm=1.0,
     )

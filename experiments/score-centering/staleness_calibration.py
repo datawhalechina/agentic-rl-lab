@@ -120,8 +120,17 @@ def main():
                        mode="cloud", config=dict(seed=CAL_SEED, probe_questions=CAL_COUNT,
                        group=GROUP, cap=CAP, checked_updates=[0, 7, 8, 15, 16]),
                        logdir=str(HERE / "swanlog"))
-    service = trio.ServiceClient()
-    trainer = service.create_lora_training_client(base_model=MODEL, rank=32, seed=CAL_SEED)
+    service = trio.ServiceClient(
+        display_name=f"{PROJECT}-calibration",
+        description="Score Centering staleness calibration session measuring policy mismatch on GSM8K probes.",
+    )
+    trainer = service.create_lora_training_client(
+        base_model=MODEL,
+        rank=32,
+        seed=CAL_SEED,
+        display_name=f"{PROJECT}-calibration-train",
+        description="LoRA training run for calibrating effective-update policy staleness on GSM8K.",
+    )
     tok = trainer.get_tokenizer()
     sampler = trainer.save_weights_and_get_sampling_client()
     probes = probe_samples(sampler, tok, rows(train, ids))

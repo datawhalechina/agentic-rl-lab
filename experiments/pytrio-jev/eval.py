@@ -148,7 +148,10 @@ async def main(args: argparse.Namespace) -> None:
     if args.calibration:
         temperature = json.loads(args.calibration.read_text())["temperature"]
 
-    service_client = trio.ServiceClient()
+    service_client = trio.ServiceClient(
+        display_name="agentic-rl-lab-pytrio-jev-eval",
+        description="PyTRIO-Jev 五项决策基准评测会话：Jevbench、Typed Decision 与 ToolACE。",
+    )
     sampling_client = await service_client.create_sampling_client_async(
         base_model=args.base_model, model_path=args.weights
     )

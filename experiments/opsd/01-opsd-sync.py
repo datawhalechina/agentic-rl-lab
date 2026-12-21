@@ -509,7 +509,10 @@ def train(args: argparse.Namespace) -> None:
     print("Objective: sampled-token reverse KL (PyTRIO importance_sampling)")
 
     # ServiceClient 是创建远程训练客户端和采样客户端的统一入口。
-    service_client = trio.ServiceClient()
+    service_client = trio.ServiceClient(
+        display_name=f"{args.swanlab_project}-sync",
+        description="OPSD 同步版训练会话：固定 Base Teacher + Privileged 参考解答自蒸馏。",
+    )
     swanlab_run = None
     caught_error: BaseException | None = None
     try:
@@ -521,6 +524,8 @@ def train(args: argparse.Namespace) -> None:
             train_attn=True,
             train_mlp=True,
             train_unembed=args.train_unembed,
+            display_name=f"{args.swanlab_project}-sync-train",
+            description="同步模式 OPSD：以固定初始模型为特权教师，通过逐 token reverse-KL 训练 LoRA Student。",
         )
         # 不传 model_path，teacher 始终是 step-0 base policy，不随 student LoRA 更新。
         teacher_client = service_client.create_sampling_client(
