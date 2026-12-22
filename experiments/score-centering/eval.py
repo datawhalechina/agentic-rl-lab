@@ -49,8 +49,11 @@ def evaluate_checkpoint(path, run=None, tokenizer=None):
         run = swanlab.init(project=PROJECT, id=record["url"].rstrip("/").split("/")[-1],
                            resume="must", mode="cloud", logdir=str(HERE / "swanlog"))
     if "answers" not in record:
-        sampler = trio.ServiceClient().create_sampling_client(base_model=config["model"],
-                                                               model_path=record["checkpoint"])
+        sampler = trio.ServiceClient(
+            display_name=f"{PROJECT}-eval-backfill",
+            description="Score Centering GSM8K evaluation backfill session for saved checkpoints.",
+        ).create_sampling_client(base_model=config["model"],
+                                 model_path=record["checkpoint"])
         if tokenizer is None:
             tokenizer = sampler.get_tokenizer()
         start = monotonic()
@@ -80,7 +83,10 @@ if __name__ == "__main__":
         raise SystemExit(0)
     config = dict(model=MODEL, checkpoint=args.weights, seed=args.seed, max_tokens=args.max_tokens,
                   eval_count=args.count, temperature=0, split="test")
-    sampler = trio.ServiceClient().create_sampling_client(base_model=MODEL, model_path=args.weights)
+    sampler = trio.ServiceClient(
+        display_name=f"{PROJECT}-eval",
+        description="Score Centering GSM8K deterministic test subset evaluation session.",
+    ).create_sampling_client(base_model=MODEL, model_path=args.weights)
     run = swanlab.init(project=PROJECT, experiment_name=args.name, config=config, mode="cloud",
                        logdir=str(HERE / "swanlog"))
     start = monotonic()

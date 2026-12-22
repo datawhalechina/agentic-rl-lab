@@ -95,8 +95,17 @@ def train(args):
     config = {**vars(args), "model": MODEL, "temperature": 1, "top_p": 1, "lora_rank": 32,
               "eval_temperature": 0, "eval_seed": 42, "eval_split": "test"}
     train_rows = examples("train", args.steps * args.batch_size, args.seed)
-    service = trio.ServiceClient()
-    trainer = service.create_lora_training_client(base_model=MODEL, rank=32, seed=args.seed)
+    service = trio.ServiceClient(
+        display_name=PROJECT,
+        description="Score Centering training session comparing off-policy corrections under controlled sampler staleness.",
+    )
+    trainer = service.create_lora_training_client(
+        base_model=MODEL,
+        rank=32,
+        seed=args.seed,
+        display_name=f"{PROJECT}-{name}",
+        description="LoRA GRPO training on GSM8K comparing token-level off-policy corrections.",
+    )
     try:
         run = swanlab.init(project=PROJECT, experiment_name=name, mode="cloud",
                            config=config, logdir=str(HERE / "swanlog"))

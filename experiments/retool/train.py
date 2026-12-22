@@ -472,11 +472,16 @@ def main(args: argparse.Namespace) -> None:
         raise ValueError("训练数据为空，请先运行 prepare_data.py")
 
     # 从基础模型新建 LoRA 训练客户端
-    service_client = trio.ServiceClient()
+    service_client = trio.ServiceClient(
+        display_name=args.swanlab_project,
+        description="ReTool 训练会话：PyTRIO 与本地代码沙箱的多轮工具交错 RL。",
+    )
     training_client = service_client.create_lora_training_client(
         base_model=args.base_model,
         rank=args.lora_rank,
         seed=args.seed,
+        display_name=f"{args.swanlab_project}-train",
+        description="在代码解释器沙箱环境中以多轮代码交错推理方式训练 ReTool LoRA 模型。",
     )
 
     # tokenizer 来自训练客户端，保证 rollout、训练 Datum 使用完全相同的分词方式。

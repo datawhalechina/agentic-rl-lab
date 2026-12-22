@@ -143,11 +143,16 @@ async def main(args):
         mode=args.swanlab_mode,
     )
 
-    service = trio.ServiceClient()
+    service = trio.ServiceClient(
+        display_name=f"{args.project_name}-sft",
+        description="Spec-o3 阶段一 SFT 训练会话：完整交错思考轨迹异步 LoRA SFT。",
+    )
     client = await service.create_lora_training_client_async(
         base_model=args.base_model,
         rank=args.rank,
         seed=args.seed,
+        display_name=f"{args.project_name}-sft-train",
+        description="使用完整交错思考轨迹数据异步微调 Spec-o3 LoRA 模型。",
     )
     optimizer = trio.AdamParams(learning_rate=args.learning_rate)
 

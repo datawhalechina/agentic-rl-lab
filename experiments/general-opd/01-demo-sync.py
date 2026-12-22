@@ -263,13 +263,18 @@ def main(args: argparse.Namespace) -> None:
     print(f"Loaded {len(dataset)} DeepMath prompts")
 
     # ServiceClient 是 PyTRIO 训练和采样的入口；训练发生在远程服务。
-    service_client = trio.ServiceClient()
+    service_client = trio.ServiceClient(
+        display_name=f"{args.swanlab_project}-general-sync",
+        description="General OPD 同步版实验会话：基于 DeepMath-103K 的在线策略蒸馏。",
+    )
 
     # student 是一个 LoRA training client，后续 forward/backward 和 optim 都作用在它上面。
     training_client = service_client.create_lora_training_client(
         base_model=args.base_model,
         rank=args.lora_rank,
         seed=args.seed,
+        display_name=f"{args.swanlab_project}-general-sync-train",
+        description="同步模式 General OPD：在 DeepMath-103K 上以 Teacher reverse-KL 蒸馏 LoRA Student。",
     )
     tokenizer = training_client.get_tokenizer()
 

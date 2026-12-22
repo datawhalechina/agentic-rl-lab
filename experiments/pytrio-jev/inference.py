@@ -149,7 +149,10 @@ def main() -> None:
     parser.add_argument("--limit", type=int, default=3)
     args = parser.parse_args()
 
-    service_client = trio.ServiceClient()
+    service_client = trio.ServiceClient(
+        display_name="agentic-rl-lab-pytrio-jev-inference",
+        description="PyTRIO-Jev 受限 softmax 推理会话：单次前向读出全部字段候选分布。",
+    )
     sampling_client = service_client.create_sampling_client(
         base_model=args.base_model, model_path=args.weights
     )

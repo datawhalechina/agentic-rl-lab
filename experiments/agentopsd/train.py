@@ -455,7 +455,10 @@ def main(args: argparse.Namespace) -> None:
         grad_clip_norm=args.grad_clip_norm,
     )
 
-    service_client = trio.ServiceClient()
+    service_client = trio.ServiceClient(
+        display_name=args.swanlab_project,
+        description="AgentOPSD 训练会话：在纯文本 ALFWorld 上使用 PyTRIO 内置 PPO 训练。",
+    )
     training_client = service_client.create_lora_training_client(
         base_model=args.base_model,
         rank=args.lora_rank,
@@ -463,6 +466,8 @@ def main(args: argparse.Namespace) -> None:
         train_mlp=True,
         train_attn=True,
         train_unembed=args.train_unembed,
+        display_name=f"{args.swanlab_project}-train",
+        description="在纯文本 ALFWorld 环境中通过技能引导自蒸馏与 PPO 训练 AgentOPSD LoRA 策略。",
     )
     tokenizer = training_client.get_tokenizer()
 

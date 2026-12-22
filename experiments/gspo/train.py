@@ -353,11 +353,16 @@ def run_training(args: argparse.Namespace) -> None:
     cursor = ExampleCursor(examples)
 
     # 创建远端 LoRA 训练客户端，并集中组装 rollout 与优化器配置。
-    service_client = trio.ServiceClient()
+    service_client = trio.ServiceClient(
+        display_name=args.swanlab_project,
+        description="GSPO 同步训练会话：DAPO-Math 数据与序列级重要性比率裁剪。",
+    )
     training_client = service_client.create_lora_training_client(
         base_model=args.base_model,
         rank=args.lora_rank,
         seed=args.seed,
+        display_name=f"{args.swanlab_project}-train",
+        description="在 DAPO-Math 数据集上使用 GSPO 序列级裁剪目标训练 LoRA 模型。",
     )
     tokenizer = training_client.get_tokenizer()
     rollout_config = RolloutConfig(

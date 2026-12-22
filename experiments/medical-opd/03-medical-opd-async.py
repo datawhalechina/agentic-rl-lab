@@ -447,7 +447,10 @@ async def train(args: argparse.Namespace) -> None:
     print(f"Run name: {args.run_name}")
     print("C-Eval is evaluation-only and is not loaded by this training script.")
 
-    service_client = trio.ServiceClient()
+    service_client = trio.ServiceClient(
+        display_name=f"{args.swanlab_project}-medical-opd-async",
+        description="Medical OPD 异步蒸馏会话：医疗 SFT Teacher -> Base Student。",
+    )
     swanlab_run = None
     try:
         print(f"Creating fresh LoRA student from base: {args.base_model}")
@@ -455,6 +458,8 @@ async def train(args: argparse.Namespace) -> None:
             base_model=args.base_model,
             rank=args.lora_rank,
             seed=args.seed,
+            display_name=f"{args.swanlab_project}-medical-opd-async-train",
+            description="异步模式医疗 OPD：用医疗 SFT Teacher 对全新 LoRA Student 做在线策略蒸馏。",
         )
         teacher_client = await service_client.create_sampling_client_async(
             base_model=args.teacher_base_model,

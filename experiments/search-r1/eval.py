@@ -277,7 +277,10 @@ def main(args: argparse.Namespace) -> None:
         raise ValueError("评测数据为空，请先运行 prepare_data.py")
 
     # model_path 留空时评测 base model；传入 sampler weights 时评测训练后模型。
-    service_client = trio.ServiceClient()
+    service_client = trio.ServiceClient(
+        display_name="agentic-rl-lab-search-r1-eval",
+        description="Search-R1 评测会话：使用统一搜索环境评测基座模型或检查点。",
+    )
     sampling_client = service_client.create_sampling_client(
         base_model=args.base_model,
         model_path=args.model_path,

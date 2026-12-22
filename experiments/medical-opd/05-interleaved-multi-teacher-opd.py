@@ -772,7 +772,10 @@ async def train(args: argparse.Namespace) -> None:
             f"{cycle_length}-step task cycle."
         )
 
-    service_client = trio.ServiceClient()
+    service_client = trio.ServiceClient(
+        display_name=f"{args.swanlab_project}-interleaved-multi-teacher",
+        description="Interleaved Multi-Teacher OPD 实验会话：医疗与通用双教师交替蒸馏。",
+    )
     swanlab_run = None
     try:
         swanlab_run = start_swanlab(
@@ -788,6 +791,8 @@ async def train(args: argparse.Namespace) -> None:
             base_model=args.base_model,
             rank=args.lora_rank,
             seed=args.seed,
+            display_name=f"{args.swanlab_project}-interleaved-multi-teacher-train",
+            description="按 step 交替调用医疗 Teacher 与 Base Teacher 对 LoRA Student 进行多教师 OPD 训练。",
         )
         initial_state_path, initial_weights_path = await save_checkpoint_async(
             training_client=training_client,

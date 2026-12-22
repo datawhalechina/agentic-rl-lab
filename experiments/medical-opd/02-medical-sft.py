@@ -500,11 +500,16 @@ async def train(args: argparse.Namespace) -> None:
     print(f"State name: {args.save_state_name}")
     print(f"Sampler weights name: {args.save_weights_name}")
 
-    service_client = trio.ServiceClient()
+    service_client = trio.ServiceClient(
+        display_name=f"{args.swanlab_project}-medical-sft",
+        description="Medical OPD 阶段一 SFT 会话：中文医疗 reasoning SFT 训练。",
+    )
     training_client = await service_client.create_lora_training_client_async(
         base_model=args.base_model,
         rank=args.lora_rank,
         seed=args.seed,
+        display_name=f"{args.swanlab_project}-medical-sft-train",
+        description="在 medical-o1-reasoning-SFT-zh 数据集上异步训练医疗 LoRA Teacher 模型。",
     )
     tokenizer = training_client.get_tokenizer()
     processed_examples = build_processed_examples(examples, tokenizer, args)

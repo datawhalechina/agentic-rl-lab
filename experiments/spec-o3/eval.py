@@ -139,7 +139,10 @@ async def main(args):
     )
 
     # 2. model_path 留空使用 Base；传入时加载对应 sampler 权重。
-    service = trio.ServiceClient()
+    service = trio.ServiceClient(
+        display_name="agentic-rl-lab-spec-o3-eval",
+        description="Spec-o3 评测会话：使用统一工具与预算评测 Base、SFT 或 RL sampler 权重。",
+    )
     sampler = service.create_sampling_client(
         base_model=args.base_model,
         model_path=args.model_path,

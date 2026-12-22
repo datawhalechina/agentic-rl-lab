@@ -50,7 +50,10 @@ def run_trial(method, seed, condition):
         return
     if state and state["config"] != config:
         raise ValueError("Saved trial configuration differs")
-    service = trio.ServiceClient()
+    service = trio.ServiceClient(
+        display_name=f"{PROJECT}-staleness-trial",
+        description="Score Centering calibrated staleness trial session on the effective-update clock.",
+    )
     tracking = dict(project=PROJECT, mode="cloud", logdir=str(HERE / "swanlog"))
     if state:
         run = swanlab.init(**tracking, id=state["run_id"], resume="must")
@@ -64,9 +67,19 @@ def run_trial(method, seed, condition):
     test = load_dataset("openai/gsm8k", "main", split="test")
     if not state.get("checkpoint"):
         if state["optimizer_state"]:
-            trainer = service.create_training_client_from_state_with_optimizer(state["optimizer_state"])
+            trainer = service.create_training_client_from_state_with_optimizer(
+                state["optimizer_state"],
+                display_name=f"{PROJECT}-{name}",
+                description="Resumed LoRA training run for calibrated staleness trial on GSM8K.",
+            )
         else:
-            trainer = service.create_lora_training_client(base_model=MODEL, rank=32, seed=seed)
+            trainer = service.create_lora_training_client(
+                base_model=MODEL,
+                rank=32,
+                seed=seed,
+                display_name=f"{PROJECT}-{name}",
+                description="LoRA training run for calibrated staleness trial on GSM8K.",
+            )
         tokenizer = trainer.get_tokenizer()
         adam = trio.AdamParams(learning_rate=config["learning_rate"], beta1=.9, beta2=.95)
         snapshot = None

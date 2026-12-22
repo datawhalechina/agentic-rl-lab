@@ -96,7 +96,10 @@ def parse_args() -> argparse.Namespace:
 
 
 async def main(args: argparse.Namespace) -> None:
-    service_client = trio.ServiceClient()
+    service_client = trio.ServiceClient(
+        display_name="agentic-rl-lab-pytrio-jev-calibrate",
+        description="PyTRIO-Jev 温度校准会话：在 calibration 划分上拟合最小 NLL 标量温度。",
+    )
     sampling_client = await service_client.create_sampling_client_async(
         base_model=args.base_model, model_path=args.weights
     )
