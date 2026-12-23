@@ -2,7 +2,7 @@
 
 训练格式：
 - prompt 只包含 system + user，并用 chat template 加 generation prompt。
-- assistant completion 由脚本构造成 <think>{Complex_CoT}</think> + Response。
+- 完整回复为 <think>{Complex_CoT}</think> + Response；若 chat template 已在 generation prompt 末尾预填 <think>，脚本会自动避免重复拼接开标签。
 - prompt token 不参与 loss；assistant completion token 和 EOS 参与 loss。
 - checkpoint 同时保存 training state 和 sampler weights；state 用于后续 OPD 初始化 student，sampler weights 用于评测。
 
@@ -126,11 +126,34 @@ def parse_args() -> argparse.Namespace:
     return args
 
 
-def build_assistant_text(complex_cot: str, response: str) -> str:
+def build_assistant_text(
+    complex_cot: str,
+    response: str,
+    prompt_text: str = "",
+) -> str:
     complex_cot = complex_cot.strip()
     response = response.strip()
-    # medical-o1 把推理过程和最终回答分成两个字段；
-    # 训练 Qwen thinking 模型时，把推理过程包进 <think>...</think>。
+    if not complex_cot and not response:
+        return ""
+
+    # Qwen3.5 等 thinking 模型的 chat template 在 add_generation_prompt=True 时
+    # 已经在 prompt 末尾生成 "<think>\n"；如果这里再手动拼接 "<think>\n"，
+    # 会变成双开标签 "<think>\n<think>\n"。
+    if prompt_text.endswith("<think>\n"):
+        if complex_cot and response:
+            return f"{complex_cot}\n</think>\n\n{response}"
+        if complex_cot:
+            return f"{complex_cot}\n</think>"
+        return f"\n</think>\n\n{response}"
+
+    if prompt_text.endswith("<think>"):
+        if complex_cot and response:
+            return f"\n{complex_cot}\n</think>\n\n{response}"
+        if complex_cot:
+            return f"\n{complex_cot}\n</think>"
+        return f"\n\n</think>\n\n{response}"
+
+    # 模板未预填 <think> 时（例如非 thinking 模板），由脚本补齐完整的 <think>...</think>。
     if complex_cot and response:
         return f"<think>\n{complex_cot}\n</think>\n\n{response}"
     if complex_cot:
@@ -142,12 +165,12 @@ def normalize_row(row: dict[str, Any]) -> dict[str, str] | None:
     question = str(row.get("question", "")).strip()
     complex_cot = str(row.get("complex_cot", "")).strip()
     response = str(row.get("response", "")).strip()
-    assistant = build_assistant_text(complex_cot, response)
-    if not question or not assistant:
+    if not question or not (complex_cot or response):
         return None
     return {
         "question": question,
-        "assistant": assistant,
+        "complex_cot": complex_cot,
+        "response": response,
     }
 
 
@@ -173,7 +196,7 @@ def load_examples(args: argparse.Namespace) -> list[dict[str, str]]:
     return examples
 
 
-def build_prompt_tokens(tokenizer: Any, question: str, system_message: str) -> list[int]:
+def build_prompt_text(tokenizer: Any, question: str, system_message: str) -> str:
     messages = []
     if system_message.strip():
         messages.append({"role": "system", "content": system_message.strip()})
@@ -181,11 +204,15 @@ def build_prompt_tokens(tokenizer: Any, question: str, system_message: str) -> l
 
     # 这里只把 system + user 放进 chat template，并让模板补出 assistant 起始位置。
     # assistant 正文会在后面单独 tokenize 后拼接，不作为 messages 输入模板。
-    prompt_text = tokenizer.apply_chat_template(
+    return tokenizer.apply_chat_template(
         messages,
         tokenize=False,
         add_generation_prompt=True,
     )
+
+
+def build_prompt_tokens(tokenizer: Any, question: str, system_message: str) -> list[int]:
+    prompt_text = build_prompt_text(tokenizer, question, system_message)
     return tokenizer.encode(prompt_text, add_special_tokens=False)
 
 
@@ -194,8 +221,14 @@ def tokenize_example(
     tokenizer: Any,
     args: argparse.Namespace,
 ) -> TokenizedExample:
-    prompt_tokens = build_prompt_tokens(tokenizer, example["question"], args.system_message)
-    assistant_tokens = tokenizer.encode(example["assistant"], add_special_tokens=False)
+    prompt_text = build_prompt_text(tokenizer, example["question"], args.system_message)
+    assistant_text = build_assistant_text(
+        example["complex_cot"],
+        example["response"],
+        prompt_text=prompt_text,
+    )
+    prompt_tokens = tokenizer.encode(prompt_text, add_special_tokens=False)
+    assistant_tokens = tokenizer.encode(assistant_text, add_special_tokens=False)
 
     # 让模型学习回答结束位置；EOS 也属于 assistant completion 的训练目标。
     if tokenizer.eos_token_id is not None:
