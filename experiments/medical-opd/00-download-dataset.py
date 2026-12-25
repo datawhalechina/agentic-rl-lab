@@ -29,13 +29,11 @@ import argparse
 import json
 import math
 import random
-import zipfile
 from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
 from datasets import Dataset, DatasetDict, load_dataset
-from huggingface_hub import hf_hub_download
 
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -263,26 +261,20 @@ def normalize_medqa_row(row: dict[str, Any]) -> dict[str, Any] | None:
 
 def prepare_medqa(args: argparse.Namespace, hf_cache_dir: str) -> None:
     print(f"Loading {MEDQA_REPO}/{MEDQA_CONFIG} test ...")
-    # bigbio/med_qa 仍保留旧版 datasets loading script；新版 datasets 不再执行这类脚本。
-    # 这里直接下载仓库里的 data_clean.zip，再读取中文 Mainland/4_options/test.jsonl。
-    zip_path = hf_hub_download(
-        repo_id=MEDQA_REPO,
-        filename="data_clean.zip",
-        repo_type="dataset",
+    # bigbio/med_qa 已迁移为原生 Parquet 格式，直接通过 datasets 加载 med_qa_zh_4options_source 的 test split。
+    dataset = load_dataset(
+        MEDQA_REPO,
+        MEDQA_CONFIG,
+        split="test",
         cache_dir=hf_cache_dir,
     )
-    target_suffix = "data_clean/questions/Mainland/4_options/test.jsonl"
     rows = []
-    with zipfile.ZipFile(zip_path) as zf:
-        matched_names = [name for name in zf.namelist() if name.endswith(target_suffix)]
-        if not matched_names:
-            raise FileNotFoundError(f"Cannot find {target_suffix} in {zip_path}")
-        with zf.open(matched_names[0]) as f:
-            for line in f:
-                row = json.loads(line.decode("utf-8"))
-                normalized = normalize_medqa_row(row)
-                if normalized is not None:
-                    rows.append(normalized)
+    for row in dataset:
+        normalized = normalize_medqa_row(dict(row))
+        if normalized is not None:
+            rows.append(normalized)
+    if not rows:
+        raise ValueError(f"No valid MedQA rows loaded from {MEDQA_REPO}/{MEDQA_CONFIG}")
     rows = shuffled_rows(rows, args.seed)
 
     out_dir = args.data_dir / "medqa-zh-4options"
