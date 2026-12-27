@@ -11,6 +11,7 @@ const dist = fileURLToPath(new URL('../../docs/.vitepress/dist/', import.meta.ur
 const base = siteBase
 const errors = new Set()
 const documents = new Map()
+const relativeUrlPath = file => path.relative(dist, file).replaceAll(path.sep, '/')
 async function walk(directory) {
   for (const entry of await readdir(directory, { withFileTypes: true })) {
     const full = path.join(directory, entry.name)
@@ -50,7 +51,7 @@ const locations = sitemap('url > loc').map((_, element) => sitemap(element).text
 const canonicalUrls = new Set()
 let links = 0
 for (const [file, $] of documents) {
-  const relative = path.relative(dist, file)
+  const relative = relativeUrlPath(file)
   if (!$('title').text()) errors.add(`${relative}: no title`)
   if (relative !== '404.html') {
     const normalized = relative.replace(/(^|\/)index\.html$/, '$1')
@@ -107,7 +108,7 @@ for (const [file, $] of documents) {
 let markdownPages = 0
 let markdownLinks = 0
 for (const file of documents.keys()) {
-  const relative = path.relative(dist, file)
+  const relative = relativeUrlPath(file)
   if (relative === '404.html') continue
   const markdownPath = relative.replace(/\.html$/, '.md')
   const markdown = await readFile(path.join(dist, markdownPath), 'utf8').catch(() => null)
