@@ -111,17 +111,22 @@ function validateTranslation(original, translated, file) {
   if (/ZXQ\d+ZXQ|<end_of_turn>/.test(translated)) throw new Error(`Unresolved translation placeholder: ${file}`)
 }
 
+async function readChapter(file) {
+  // Git can check out CRLF on Windows. Hash and annotate the same LF text as CI.
+  return (await readFile(path.join(root, file), 'utf8')).replaceAll('\r\n', '\n')
+}
+
 let pages = 0
 for (const locale of ['zh', 'en']) for (const chapter of localizedChapters(locale)) {
   for (const isRun of [false, true]) {
     const source = isRun ? chapter.start : chapter.source
     if (!source) continue
-    const original = await readFile(path.join(root, source), 'utf8')
+    const original = await readChapter(source)
     const translationSource = `docs/translations/en/${chapter.id}${isRun ? '.run' : ''}.md`
     let body = original
     if (locale === 'en') {
       if (manifest[translationSource]?.sourceSha256 !== createHash('sha256').update(original).digest('hex')) throw new Error(`Stale English translation: ${source}. Update the translation and manifest together.`)
-      body = await readFile(path.join(root, translationSource), 'utf8')
+      body = await readChapter(translationSource)
       validateTranslation(original, body, translationSource)
     }
     body = body.replace(/^# .+\r?\n/, '')
