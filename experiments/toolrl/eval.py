@@ -35,6 +35,7 @@ from reward import RewardConfig, score_response
 
 
 SCRIPT_DIR = Path(__file__).resolve().parent
+EVAL_FIELDS = ("base_model", "model_path", "n", "temperature", "strict_think_newline", "think_prefill")
 
 
 def parse_args() -> argparse.Namespace:
@@ -95,6 +96,8 @@ async def evaluate_example(
             sampling_params=params,
             return_text=True,
         )
+    if len(response.sequences) != args.n:
+        raise ValueError(f"ToolRL 样本 {example.id} 请求 {args.n} 条回答，实际返回 {len(response.sequences)} 条")
     generations = []
     for sequence in response.sequences:
         text = sequence.text
@@ -119,6 +122,7 @@ async def evaluate_example(
         )
     return {
         "id": example.id,
+        "eval_config": {key: getattr(args, key) for key in EVAL_FIELDS},
         "has_tool_call": example.has_tool_call,
         "prompt_tokens": len(prompt),
         "ground_truth": example.ground_truth,
@@ -156,19 +160,41 @@ def compute_metrics(results: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+def saved_config(results: list[dict[str, Any]], summary_path: Path, metrics: dict[str, Any]) -> dict[str, Any]:
+    """Recover the settings used to generate and score the saved rows."""
+    if not results:
+        raise ValueError("ToolRL 评测结果为空")
+    config = results[0].get("eval_config")
+    n = len(results[0]["generations"])
+    if not n or any(len(row["generations"]) != n for row in results):
+        raise ValueError("ToolRL 逐题回答数量不一致或为空")
+    if any(row.get("eval_config") != config for row in results):
+        raise ValueError("ToolRL 评测配置不一致，请检查是否混入不同批次的结果")
+
+    # Older JSONL files only recorded the settings in the adjacent summary.
+    if config is None:
+        if not summary_path.exists():
+            return dict.fromkeys(EVAL_FIELDS) | {"n": n}
+        config = json.loads(summary_path.read_text(encoding="utf-8"))
+        if not isinstance(config, dict) or config.get("all") != metrics:
+            raise ValueError("已有汇总与逐条结果的全量指标不一致，请核对文件")
+    if not isinstance(config, dict) or not all(key in config for key in EVAL_FIELDS):
+        raise ValueError("ToolRL 评测配置不完整，请核对文件")
+    if config["n"] != n:
+        raise ValueError(f"ToolRL 评测配置要求每题 {config['n']} 条回答，实际每题 {n} 条")
+    return {key: config[key] for key in EVAL_FIELDS}
+
+
 def summarize(results: list[dict[str, Any]], args: argparse.Namespace) -> dict[str, Any]:
     """同时汇总全量结果和去掉脏样本后的干净子集。"""
     excluded = load_excluded_ids(args.exclude_file)
     present = sorted(row["id"] for row in results if row["id"] in excluded)
+    metrics = compute_metrics(results)
+    config = saved_config(results, args.output.with_suffix(".summary.json"), metrics)
     return {
-        "base_model": args.base_model,
-        "model_path": args.model_path,
-        "n": args.n,
-        "temperature": args.temperature,
-        "strict_think_newline": args.strict_think_newline,
-        "think_prefill": args.think_prefill,
+        **config,
         "excluded_ids": present,
-        "all": compute_metrics(results),
+        "all": metrics,
         "clean": compute_metrics([row for row in results if row["id"] not in excluded]),
     }
 
@@ -193,6 +219,8 @@ async def evaluate(args: argparse.Namespace) -> None:
     examples = load_examples(args.data)
     if args.limit > 0:
         examples = examples[: args.limit]
+    if args.n < 1 or not examples:
+        raise ValueError("ToolRL 需要非空评测集且 --n 至少为 1")
     service_client = trio.ServiceClient(
         display_name="agentic-rl-lab-toolrl-eval",
         description="ToolRL 评测会话：在留出测试集上评测基座模型或训练后的 sampler weights。",

@@ -187,8 +187,8 @@
   },
   "docs/translations/en/toolrl.run.md": {
     "source": "experiments/toolrl/start.md",
-    "sourceSha256": "5390cecc3f89eabc6f378041c923fd13fb451089e42837789892c09431e37b47",
-    "translatedAt": "2026-11-28",
+    "sourceSha256": "82452fe03124ec7ebef31e6f7b229e677d34db57c22cacb54bd1e71de981951d",
+    "translatedAt": "2026-12-27",
     "engine": "English translation reviewed against source; original code and equations preserved"
   },
   "docs/translations/en/swegym.md": {
