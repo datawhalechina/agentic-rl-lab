@@ -87,6 +87,8 @@
 
 &emsp;&emsp;已经熟悉 PPO / GRPO 的同学，Loss Function 和 GRPO 两章的正文可以跳过，照着环境配置那章把 PyTRIO 和 SwanLab 配好、跑通第一次训练（跑的就是 GRPO 的 demo），然后直接从 DAPO、General OPD 或 Search-R1 读起，想做 Agentic RL 就选 Search-R1。
 
+&emsp;&emsp;跑通 GRPO 后，也可以带着训练中遇到的问题去看研究树。比如，同一道题的一组回答经常全对或全错，过滤这些组再补采，训练就会更快吗？可以先看 [GRPO 研究路线图中的「无效采样」](https://junxin-w.github.io/GRPO-Roadmap/problems/topics/sampling/#I1)，再回到本仓库的 [DAPO 实验](./experiments/dapo/readme.md)，结合每步的有效组数和耗时，算一算每秒能收集多少个有效组。
+
 ## 快速启动
 
 &emsp;&emsp;第一次接触本项目，建议先读 [环境配置与基础概念](./experiments/getting-started/readme.md)：注册账号、登录、跑通第一次训练按顺序走一遍，全程不需要 GPU。
