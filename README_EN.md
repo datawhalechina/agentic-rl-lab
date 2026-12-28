@@ -87,7 +87,7 @@ If you are new to LLM reinforcement learning, follow [Environment Setup and Core
 
 If you already know PPO / GRPO, you can skip the main text of the Loss Function and GRPO chapters: follow the environment setup chapter to configure PyTRIO and SwanLab and run your first training (it is the GRPO demo), then start directly from DAPO, General OPD, or Search-R1 — choose Search-R1 if you want to do Agentic RL.
 
-Once you have GRPO running, explore the research tree with a question from your training run. For example, if the answers to a prompt are often all correct or all wrong, does filtering out those groups and sampling replacements speed up training? Start with [inefficient sampling in the GRPO Roadmap](https://junxin-w.github.io/GRPO-Roadmap/problems/topics/sampling/#I1) (in Chinese), then return to the [DAPO experiment](./experiments/dapo/readme.md). Divide the number of effective groups in a step by its duration in seconds to see how many effective groups you collect per second.
+If you want to read more papers on GRPO, the [GRPO Roadmap](https://junxin-w.github.io/GRPO-Roadmap/#problems) (in Chinese) can help you choose where to start. Pick a topic that interests you, such as advantage estimation or reasoning length, and read a few papers that tackle the same problem side by side. Which part of GRPO does each paper change, and why?
 
 ## Quick Start
 
