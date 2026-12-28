@@ -87,7 +87,7 @@
 
 &emsp;&emsp;已经熟悉 PPO / GRPO 的同学，Loss Function 和 GRPO 两章的正文可以跳过，照着环境配置那章把 PyTRIO 和 SwanLab 配好、跑通第一次训练（跑的就是 GRPO 的 demo），然后直接从 DAPO、General OPD 或 Search-R1 读起，想做 Agentic RL 就选 Search-R1。
 
-&emsp;&emsp;想继续读 GRPO 相关论文的同学，可以参考 [GRPO 研究路线图](https://junxin-w.github.io/GRPO-Roadmap/#problems)。建议先挑一个感兴趣的方向，比如优势估计或推理长度，再把讨论同一个问题的几篇论文放在一起读，看看它们各自改了 GRPO 的哪一步，为什么这么改。
+&emsp;&emsp;不同的强化学习算法各有适用场景，优化的侧重点也不尽相同。GRPO 是大模型强化学习中常用的算法之一，许多后续工作都在它的基础上做了改进，DAPO 和 GSPO 就是其中的代表。为了更深入地理解 GRPO 的原理和局限，我们在 [GRPO 研究路线图](https://junxin-w.github.io/GRPO-Roadmap/#problems) 中梳理了实际训练中常见的问题及其成因，并对比了不同方法解决同一问题的思路。
 
 ## 快速启动
 

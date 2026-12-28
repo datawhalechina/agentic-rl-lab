@@ -87,7 +87,7 @@ If you are new to LLM reinforcement learning, follow [Environment Setup and Core
 
 If you already know PPO / GRPO, you can skip the main text of the Loss Function and GRPO chapters: follow the environment setup chapter to configure PyTRIO and SwanLab and run your first training (it is the GRPO demo), then start directly from DAPO, General OPD, or Search-R1 — choose Search-R1 if you want to do Agentic RL.
 
-If you want to read more papers on GRPO, the [GRPO Roadmap](https://junxin-w.github.io/GRPO-Roadmap/#problems) (in Chinese) can help you choose where to start. Pick a topic that interests you, such as advantage estimation or reasoning length, and read a few papers that tackle the same problem side by side. Which part of GRPO does each paper change, and why?
+Reinforcement learning algorithms suit different use cases and focus on different aspects of training. GRPO is widely used in reinforcement learning for large language models, and many later methods, including DAPO and GSPO, build on it. To explore how GRPO works and where it falls short, we put together the [GRPO Roadmap](https://junxin-w.github.io/GRPO-Roadmap/#problems) (in Chinese). It traces common training problems to their causes and compares what different methods change and why.
 
 ## Quick Start
 
