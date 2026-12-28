@@ -79,8 +79,8 @@
   },
   "docs/translations/en/grpo.md": {
     "source": "experiments/grpo/readme.md",
-    "sourceSha256": "5dd483cb55edf0f3dc7ecdd17efc7d8f4ca95b6954eda9fcaf2234e853c166b2",
-    "translatedAt": "2026-12-03",
+    "sourceSha256": "f90d565522616b31031ef76eeec708a9d2186dc25a2178546c0028cb428dc981",
+    "translatedAt": "2026-12-28",
     "engine": "TranslateGemma 12B with manual technical review; original code and equations preserved"
   },
   "docs/translations/en/gspo.md": {

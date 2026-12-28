@@ -306,6 +306,8 @@ if all(sample.advantage == 0.0 for sample in rollout_samples):
 
 This is also why I recommend recording `frac_degenerate`. The higher this value, the fewer questions within that batch are actually providing reliable quality signals to GRPO. When the model is too weak, it often produces entirely incorrect results, and when the model is too strong, it may also consistently produce correct results. Both of these scenarios are not ideal for GRPO.
 
+> **Further reading** · When `frac_degenerate` rises, check the fractions of entries in `prompt_mean_rewards` equal to 1 and 0 separately. These tell you how often the answers in a group are all correct or all incorrect, respectively. [GRPO Roadmap](https://junxin-w.github.io/GRPO-Roadmap/#problems) (in Chinese) organizes training observations into 9 topics and 42 branches. Start with [groups with identical rewards](https://junxin-w.github.io/GRPO-Roadmap/problems/topics/advantages/#C1) to compare how different methods use the responses this demo skips.
+
 ## Step 4: Convert the rollout into a PyTRIO Datum.
 
 PyTRIO's built-in `importance_sampling` and `ppo` losses require three types of input:
