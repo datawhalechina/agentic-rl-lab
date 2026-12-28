@@ -39,6 +39,8 @@ uv run python experiments/toolrl/eval.py --summarize-only \
     --output experiments/toolrl/eval-results/base.jsonl
 ```
 
+Rebuilding the summary keeps the model, checkpoint, sample count, temperature and formatting options from the original evaluation. New JSONL rows store these settings in `eval_config`. Keep older JSONL files alongside their matching `.summary.json`. With only a legacy JSONL file, the script infers `n` from the number of answers and reports unknown settings as `null`.
+
 ## 3. Start training
 
 First run a 2-step smoke test to confirm that the prompt, the reward and remote training all work:

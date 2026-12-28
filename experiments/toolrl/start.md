@@ -39,6 +39,8 @@ uv run python experiments/toolrl/eval.py --summarize-only \
     --output experiments/toolrl/eval-results/base.jsonl
 ```
 
+重新汇总只更新统计结果，沿用采样时的模型、权重、采样条数、温度和格式选项。新版逐条结果的 `eval_config` 保存这些设置。旧版 JSONL 请和对应的 `.summary.json` 放在一起。如果只有旧版 JSONL，脚本会从回答数量推断 `n`，其余无法恢复的设置显示为 `null`。
+
 ## 3. 启动训练
 
 先跑 2 步冒烟，确认 prompt、奖励和远端训练都正常：
