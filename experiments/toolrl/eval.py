@@ -18,13 +18,17 @@ uv run python experiments/toolrl/eval.py \
 
 汇总同时给出 all（全量）和 clean（去掉 test_exclude.json 中标准答案有误的样本）两组指标。
 更新排除列表后，不必重新采样，用 --summarize-only 重新汇总已有结果即可。
+重算时会核对本次采样的题目集合（含 --limit 的影响），请保留同一次评测的全部行。
 """
 
 import argparse
 import asyncio
+import hashlib
 import json
+import warnings
 from pathlib import Path
 from typing import Any
+from uuid import uuid4
 
 import pytrio as trio
 from tqdm import tqdm
@@ -138,6 +142,47 @@ def load_excluded_ids(path: Path | None) -> set[str]:
     return {str(item["id"]) for item in data["excluded"]}
 
 
+def ids_digest(ids: list[str]) -> str:
+    """Hash the selected IDs independently of JSONL line order."""
+    if not ids:
+        raise ValueError("ToolRL 评测结果为空")
+    if any(not isinstance(key, str) or not key.strip() for key in ids):
+        raise ValueError("ToolRL 题目 ID 缺失或无效")
+    if len(set(ids)) != len(ids):
+        raise ValueError("ToolRL 题目 ID 重复，请检查数据或逐条结果")
+    return hashlib.sha256(json.dumps(sorted(ids)).encode("utf-8")).hexdigest()
+
+
+def validate_batch(results: list[dict[str, Any]], summary_path: Path) -> None:
+    """Check the complete batch before applying exclusions or replacing a summary."""
+    if any(not isinstance(row, dict) for row in results):
+        raise ValueError("ToolRL 逐条结果格式无效")
+    digest = ids_digest([row.get("id") for row in results])
+    if all("eval_batch" not in row for row in results):
+        # Legacy rows have no manifest. A previous summary can still detect lost lines.
+        if summary_path.exists():
+            previous = json.loads(summary_path.read_text(encoding="utf-8"))
+            if not isinstance(previous, dict) or not isinstance(previous.get("all"), dict):
+                raise ValueError("ToolRL 已有汇总格式无效")
+            if "eval_batch" in previous:
+                raise ValueError("ToolRL 逐条结果缺少已有汇总记录的批次信息")
+            if previous["all"].get("num_examples") != len(results):
+                raise ValueError("ToolRL 题数与已有汇总不一致")
+        else:
+            warnings.warn("旧版 ToolRL 结果缺少批次信息和汇总，无法核对原始题数", stacklevel=2)
+        return
+
+    batch = results[0].get("eval_batch")
+    if any(row.get("eval_batch") != batch for row in results):
+        raise ValueError("ToolRL 结果混入了不同评测批次")
+    if not isinstance(batch, dict) or not {"seed", "top_p", "max_tokens"} <= batch.keys():
+        raise ValueError("ToolRL 评测批次信息不完整")
+    if not isinstance(batch.get("run_id"), str) or not batch["run_id"].strip():
+        raise ValueError("ToolRL 评测批次 ID 无效")
+    if batch.get("num_examples") != len(results) or batch.get("ids_sha256") != digest:
+        raise ValueError("ToolRL 结果与采样时的题目集合不一致，请检查是否缺行或换题")
+
+
 def compute_metrics(results: list[dict[str, Any]]) -> dict[str, Any]:
     """把一组逐条结果汇总成可对比的指标。"""
 
@@ -187,6 +232,7 @@ def saved_config(results: list[dict[str, Any]], summary_path: Path, metrics: dic
 
 def summarize(results: list[dict[str, Any]], args: argparse.Namespace) -> dict[str, Any]:
     """同时汇总全量结果和去掉脏样本后的干净子集。"""
+    validate_batch(results, args.output.with_suffix(".summary.json"))
     excluded = load_excluded_ids(args.exclude_file)
     present = sorted(row["id"] for row in results if row["id"] in excluded)
     metrics = compute_metrics(results)
@@ -202,6 +248,8 @@ def summarize(results: list[dict[str, Any]], args: argparse.Namespace) -> dict[s
 def write_summary(results: list[dict[str, Any]], args: argparse.Namespace) -> None:
     """计算汇总指标并写到逐条结果旁边的 .summary.json。"""
     summary = summarize(results, args)
+    if "eval_batch" in results[0]:
+        summary["eval_batch"] = results[0]["eval_batch"]
     summary_path = args.output.with_suffix(".summary.json")
     summary_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(summary, ensure_ascii=False, indent=2))
@@ -217,6 +265,16 @@ async def evaluate(args: argparse.Namespace) -> None:
         return
 
     examples = load_examples(args.data)
+    # Record the requested IDs before sampling, independently of the rows returned.
+    ids = [example.id for example in examples[: args.limit if args.limit > 0 else None]]
+    batch = {
+        "run_id": uuid4().hex,
+        "num_examples": len(ids),
+        "ids_sha256": ids_digest(ids),
+        "seed": args.seed,
+        "top_p": args.top_p,
+        "max_tokens": args.max_tokens,
+    }
     if args.limit > 0:
         examples = examples[: args.limit]
     if args.n < 1 or not examples:
@@ -237,6 +295,7 @@ async def evaluate(args: argparse.Namespace) -> None:
 
         async def run(index: int, example: ToolExample) -> None:
             results[index] = await evaluate_example(index, example, sampling_client, tokenizer, args, semaphore)
+            results[index]["eval_batch"] = batch
             progress.update(1)
 
         await asyncio.gather(*(run(index, example) for index, example in enumerate(examples)))
