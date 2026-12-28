@@ -36,6 +36,12 @@
   <a href="https://datawhalechina.github.io/agentic-rl-lab/">简体中文</a>
 </p>
 
+<p align="center">
+  🧭 <strong>Research topics:</strong>
+  <a href="https://junxin-w.github.io/GRPO-Roadmap/">GRPO Roadmap</a> ·
+  <a href="https://junxin-w.github.io/GRPO-Roadmap/#problems">Interactive research tree</a> (in Chinese)
+</p>
+
 ## Introduction
 
 This is a lab notebook and tutorial-style repository. I use [PyTRIO](https://pytrio.com) to reproduce a set of reinforcement learning algorithms related to LLM / Agent RL, with three goals in mind:

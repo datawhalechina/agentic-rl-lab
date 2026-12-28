@@ -36,6 +36,12 @@
   <a href="https://datawhalechina.github.io/agentic-rl-lab/en/">English</a>
 </p>
 
+<p align="center">
+  🧭 <strong>专题研究：</strong>
+  <a href="https://junxin-w.github.io/GRPO-Roadmap/">GRPO 研究路线图</a> ·
+  <a href="https://junxin-w.github.io/GRPO-Roadmap/#problems">交互式研究树</a>
+</p>
+
 ## 项目介绍
 
 &emsp;&emsp;这是一个偏实验记录和教程的仓库。我会用 [PyTRIO](https://pytrio.com) 复现一组和 LLM / Agent RL 相关的强化学习算法，主要做三件事：
