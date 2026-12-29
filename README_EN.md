@@ -36,6 +36,12 @@
   <a href="https://datawhalechina.github.io/agentic-rl-lab/">简体中文</a>
 </p>
 
+<p align="center">
+  🧭 <strong>Research topics:</strong>
+  <a href="https://junxin-w.github.io/GRPO-Roadmap/">GRPO Roadmap</a> ·
+  <a href="https://junxin-w.github.io/GRPO-Roadmap/#problems">Interactive research tree</a> (in Chinese)
+</p>
+
 ## Introduction
 
 This is a lab notebook and tutorial-style repository. I use [PyTRIO](https://pytrio.com) to reproduce a set of reinforcement learning algorithms related to LLM / Agent RL, with three goals in mind:
@@ -80,6 +86,8 @@ This is a lab notebook and tutorial-style repository. I use [PyTRIO](https://pyt
 If you are new to LLM reinforcement learning, follow [Environment Setup and Core Concepts](./experiments/getting-started/readme.md) → [Loss Function](./experiments/loss-functions/readme.md) → [GRPO](./experiments/grpo/readme.md): set up the environment, understand the losses, then run your first training on GSM8K. Once GRPO is running, pick a track by interest: to keep digging into policy updates, read [DAPO](./experiments/dapo/readme.md) and [GSPO](./experiments/gspo/readme.md); to learn distillation, read [General OPD](./experiments/general-opd/readme.md) → [Medical OPD](./experiments/medical-opd/readme.md) → [OPSD](./experiments/opsd/readme.md) in order; for multi-turn tool-use Agentic RL, go [Search-R1](./experiments/search-r1/readme.md) → [ReTool](./experiments/retool/readme.md) → [ALFWorld](./experiments/alfworld/readme.md). [Vision GRPO](./experiments/vision-grpo/readme.md), [Spec-o3](./experiments/spec-o3/readme.md), [TEMPO](./experiments/tempo/readme.md), [AgentOPSD](./experiments/agentopsd/readme.md), and [Tournament-GRPO](./experiments/tournament-grpo/readme.md) all build on the earlier chapters, so save them for last; [PyTrio-Jev](./experiments/pytrio-jev/readme.md) is a standalone chapter that does not depend on any other.
 
 If you already know PPO / GRPO, you can skip the main text of the Loss Function and GRPO chapters: follow the environment setup chapter to configure PyTRIO and SwanLab and run your first training (it is the GRPO demo), then start directly from DAPO, General OPD, or Search-R1 — choose Search-R1 if you want to do Agentic RL.
+
+Reinforcement learning algorithms suit different use cases and focus on different aspects of training. GRPO is widely used in reinforcement learning for large language models, and many later methods, including DAPO and GSPO, build on it. To explore how GRPO works and where it falls short, we put together the [GRPO Roadmap](https://junxin-w.github.io/GRPO-Roadmap/#problems) (in Chinese). It traces common training problems to their causes and compares what different methods change and why.
 
 ## Quick Start
 

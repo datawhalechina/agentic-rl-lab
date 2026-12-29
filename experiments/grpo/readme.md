@@ -306,6 +306,8 @@ if all(sample.advantage == 0.0 for sample in rollout_samples):
 
 这也是我建议记录 `frac_degenerate` 的原因。它越高，说明这个 batch 里真正能给 GRPO 提供相对优劣信号的题越少。模型太弱时经常全错，模型太强时也可能全对，这两种情况对 GRPO 都不太友好。
 
+> **延伸阅读**　当 `frac_degenerate` 升高时，可以分别统计 `prompt_mean_rewards` 中 1 和 0 的占比，看看是全对组变多了，还是全错组变多了。[GRPO Roadmap](https://junxin-w.github.io/GRPO-Roadmap/#problems) 按训练现象整理了 9 个研究专题、42 个问题分支。可以从[同分组信号消失](https://junxin-w.github.io/GRPO-Roadmap/problems/topics/advantages/#C1)出发，沿研究树比较不同方法如何利用这些被跳过的回答。
+
 ## 第四步：把 rollout 转成 PyTRIO Datum
 
 PyTRIO 的内置 `importance_sampling` 和 `ppo` loss 需要三类输入：

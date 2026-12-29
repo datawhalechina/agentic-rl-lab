@@ -36,6 +36,12 @@
   <a href="https://datawhalechina.github.io/agentic-rl-lab/en/">English</a>
 </p>
 
+<p align="center">
+  🧭 <strong>专题研究：</strong>
+  <a href="https://junxin-w.github.io/GRPO-Roadmap/">GRPO 研究路线图</a> ·
+  <a href="https://junxin-w.github.io/GRPO-Roadmap/#problems">交互式研究树</a>
+</p>
+
 ## 项目介绍
 
 &emsp;&emsp;这是一个偏实验记录和教程的仓库。我会用 [PyTRIO](https://pytrio.com) 复现一组和 LLM / Agent RL 相关的强化学习算法，主要做三件事：
@@ -80,6 +86,8 @@
 &emsp;&emsp;第一次接触 LLM 强化学习，建议按 [环境配置与基础概念](./experiments/getting-started/readme.md) → [Loss Function](./experiments/loss-functions/readme.md) → [GRPO](./experiments/grpo/readme.md) 的顺序走：先把环境装好、看懂 loss，再在 GSM8K 上跑通第一次训练。GRPO 跑通之后按兴趣挑一条线：想接着研究策略更新，看 [DAPO](./experiments/dapo/readme.md) 和 [GSPO](./experiments/gspo/readme.md)；想学蒸馏，按 [General OPD](./experiments/general-opd/readme.md) → [Medical OPD](./experiments/medical-opd/readme.md) → [OPSD](./experiments/opsd/readme.md) 的顺序读；想做多轮工具调用的 Agentic RL，走 [Search-R1](./experiments/search-r1/readme.md) → [ReTool](./experiments/retool/readme.md) → [ALFWorld](./experiments/alfworld/readme.md)。[Vision GRPO](./experiments/vision-grpo/readme.md)、[Spec-o3](./experiments/spec-o3/readme.md)、[TEMPO](./experiments/tempo/readme.md)、[AgentOPSD](./experiments/agentopsd/readme.md)、[Tournament-GRPO](./experiments/tournament-grpo/readme.md) 这几章都建立在前面章节的基础上，放最后看；[PyTrio-Jev](./experiments/pytrio-jev/readme.md) 是独立的一篇，不依赖其他章节。
 
 &emsp;&emsp;已经熟悉 PPO / GRPO 的同学，Loss Function 和 GRPO 两章的正文可以跳过，照着环境配置那章把 PyTRIO 和 SwanLab 配好、跑通第一次训练（跑的就是 GRPO 的 demo），然后直接从 DAPO、General OPD 或 Search-R1 读起，想做 Agentic RL 就选 Search-R1。
+
+&emsp;&emsp;不同的强化学习算法各有适用场景，优化的侧重点也不尽相同。GRPO 是大模型强化学习中常用的算法之一，许多后续工作都在它的基础上做了改进，DAPO 和 GSPO 就是其中的代表。为了更深入地理解 GRPO 的原理和局限，我们在 [GRPO 研究路线图](https://junxin-w.github.io/GRPO-Roadmap/#problems) 中梳理了实际训练中常见的问题及其成因，并对比了不同方法解决同一问题的思路。
 
 ## 快速启动
 
