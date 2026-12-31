@@ -15,6 +15,9 @@ from typing import Any
 from reward import discounted_returns
 
 
+DIAGNOSTIC_EPSILON = 1e-12
+
+
 @dataclass(frozen=True)
 class AdvantageStats:
     groups: int
@@ -26,6 +29,11 @@ class AdvantageStats:
     nonzero_micro_fraction: float = 0.0
     micro_abs_mean: float = 0.0
     mean_anchor_size: float = 0.0
+    matched_nonzero_micro_fraction: float = 0.0
+    informative_anchor_fraction: float = 0.0
+    noninitial_nonzero_micro_fraction: float = 0.0
+    macro_abs_mean: float = 0.0
+    weighted_micro_abs_mean: float = 0.0
 
 
 def anchor_key(step: Any, mode: str) -> Any:
@@ -53,6 +61,12 @@ def assign_advantages(
     All occurrences are retained, including repeated visits within a trajectory,
     matching official exact-match grouping. Singleton micro advantages are zero.
     No standard deviation normalization is used in either arm.
+
+    Diagnostics cover all sampled steps, before filtering training Datums.
+    Matched ratios use multi-member anchors; noninitial ratios exclude step 1.
+    Informative anchors have a return range above DIAGNOSTIC_EPSILON, even in
+    GRPO, where the actual micro advantages remain zero. Magnitudes weight each
+    step equally, rather than each trajectory or token. Empty denominators give 0.
     """
     if algorithm not in {"grpo", "gigpo"}:
         raise ValueError(f"Unknown algorithm: {algorithm}")
@@ -68,6 +82,7 @@ def assign_advantages(
     anchors: dict[Any, list[tuple[int, Any]]] = defaultdict(list)
     degenerate = 0
     total_steps = noninitial = 0
+    macro_abs_sum = 0.0
     for group_id, group in groups.items():
         mean_reward = sum(item.reward for item in group) / len(group)
         for branch, trajectory in enumerate(group):
@@ -80,15 +95,22 @@ def assign_advantages(
                 step.anchor_group_size = 1
                 total_steps += 1
                 noninitial += step.index > 1
+                macro_abs_sum += abs(trajectory.advantage)
                 anchors[(group_id, anchor_key(step, anchor_mode))].append((branch, step))
-        degenerate += all(abs(item.advantage) <= 1e-12 for item in group)
+        degenerate += all(abs(item.advantage) <= DIAGNOSTIC_EPSILON for item in group)
 
     matched = cross_trajectory = noninitial_matched = nonzero = 0
-    micro_abs_sum = 0.0
+    matched_nonzero = noninitial_nonzero = matched_anchors = informative_anchors = 0
+    micro_abs_sum = weighted_micro_abs_sum = 0.0
     for members in anchors.values():
         size = len(members)
         mean_return = sum(step.discounted_return for _, step in members) / size
         has_multiple_branches = len({branch for branch, _ in members}) > 1
+        if size > 1:
+            matched_anchors += 1
+            return_range = (max(step.discounted_return for _, step in members)
+                            - min(step.discounted_return for _, step in members))
+            informative_anchors += return_range > DIAGNOSTIC_EPSILON
         for _, step in members:
             step.anchor_group_size = size
             micro = step.discounted_return - mean_return
@@ -98,8 +120,12 @@ def assign_advantages(
             matched += size > 1
             cross_trajectory += has_multiple_branches
             noninitial_matched += size > 1 and step.index > 1
-            nonzero += abs(step.micro_advantage) > 1e-12
+            has_micro_signal = abs(step.micro_advantage) > DIAGNOSTIC_EPSILON
+            nonzero += has_micro_signal
+            matched_nonzero += size > 1 and has_micro_signal
+            noninitial_nonzero += step.index > 1 and has_micro_signal
             micro_abs_sum += abs(step.micro_advantage)
+            weighted_micro_abs_sum += abs(step_weight * step.micro_advantage)
     return AdvantageStats(
         groups=len(groups), degenerate_groups=degenerate,
         anchor_groups=len(anchors), matched_step_fraction=matched / max(total_steps, 1),
@@ -108,4 +134,9 @@ def assign_advantages(
         nonzero_micro_fraction=nonzero / max(total_steps, 1),
         micro_abs_mean=micro_abs_sum / max(total_steps, 1),
         mean_anchor_size=total_steps / max(len(anchors), 1),
+        matched_nonzero_micro_fraction=matched_nonzero / max(matched, 1),
+        informative_anchor_fraction=informative_anchors / max(matched_anchors, 1),
+        noninitial_nonzero_micro_fraction=noninitial_nonzero / max(noninitial, 1),
+        macro_abs_mean=macro_abs_sum / max(total_steps, 1),
+        weighted_micro_abs_mean=weighted_micro_abs_sum / max(total_steps, 1),
     )

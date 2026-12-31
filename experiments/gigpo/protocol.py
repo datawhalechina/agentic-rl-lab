@@ -1,4 +1,4 @@
-"""定义 ALFWorld 单工具协议和完整多轮工具上下文。"""
+"""Define the ALFWorld tool protocol and retain the full conversation."""
 
 from __future__ import annotations
 
@@ -66,7 +66,7 @@ GENERIC_TOOL_CALL_PATTERN = re.compile(
 
 @dataclass(frozen=True)
 class ParsedAction:
-    """一次 assistant 输出的工具协议解析结果。"""
+    """The parsed tool call from one assistant turn."""
 
     valid_format: bool
     action: str | None
@@ -74,12 +74,12 @@ class ParsedAction:
 
 
 def canonical_action(action: str) -> str:
-    """匹配官方 projection：转小写并压平多余空白。"""
+    """Follow the reference projection by lowercasing and collapsing whitespace."""
     return " ".join(action.strip().lower().split())
 
 
 def _parse_json_tool_call(body: str) -> str | None:
-    """兼容部分 tokenizer 输出的 JSON 版 ``<tool_call>``。"""
+    """Support the JSON tool-call syntax emitted by some tokenizers."""
     try:
         value = json.loads(body)
     except json.JSONDecodeError:
@@ -98,7 +98,7 @@ def _parse_json_tool_call(body: str) -> str | None:
 
 
 def parse_assistant(text: str) -> ParsedAction:
-    """要求恰好一个位于输出末尾的 ``alfworld_step`` 工具调用。"""
+    """Require exactly one trailing alfworld_step call."""
     if len(re.findall(r"<tool_call>", text, re.IGNORECASE)) != 1:
         return ParsedAction(False, None, text.strip())
     if len(re.findall(r"</tool_call>", text, re.IGNORECASE)) != 1:
@@ -110,7 +110,7 @@ def parse_assistant(text: str) -> ParsedAction:
     matches: list[tuple[re.Match[str], str]] = []
     matches.extend((match, match.group(1)) for match in xml_matches)
     for match in json_matches:
-        # XML 参数体也会被宽松 JSON 正则忽略；这里只接收真正可解析的 JSON。
+        # Only accept well-formed JSON here. The broad pattern can also match XML.
         action = _parse_json_tool_call(match.group(1))
         if action is not None:
             matches.append((match, action))
@@ -118,7 +118,11 @@ def parse_assistant(text: str) -> ParsedAction:
     if len(matches) != 1:
         return ParsedAction(False, None, text.strip())
     match, raw_action = matches[0]
-    if text[match.end() :].strip():
+    # Some sampling backends include Qwen's message terminator in sequence.text.
+    # It is framing, not prose after the tool call. Accept exactly one terminal
+    # marker; leave the raw text, completion tokens and old logprobs untouched.
+    trailing = text[match.end() :].strip()
+    if trailing not in ("", "<|im_end|>"):
         return ParsedAction(False, None, text.strip())
     action = canonical_action(raw_action)
     if not action or "\n" in raw_action.strip() or "\r" in raw_action.strip():
@@ -129,7 +133,7 @@ def parse_assistant(text: str) -> ParsedAction:
 def _available_actions(
     admissible_actions: Sequence[str],
 ) -> list[str]:
-    """规范化环境动作，并排除仅用于调试的 ``help``。"""
+    """Normalize actions and exclude the debug-only help command."""
     return [
         canonical_action(action)
         for action in admissible_actions
@@ -144,7 +148,7 @@ def initial_user_prompt(
     admissible_actions: Sequence[str],
     include_admissible_actions: bool,
 ) -> str:
-    """构造一条轨迹的初始 user 消息。"""
+    """Build the initial user message for one trajectory."""
     lines = [
         f"Task: {task}",
         "Current step: 1",
@@ -160,7 +164,7 @@ def initial_user_prompt(
 
 
 def initial_messages(**kwargs: Any) -> list[dict[str, Any]]:
-    """返回一条轨迹起点的 system/user 消息。"""
+    """Return the initial system and user messages."""
     return [
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user", "content": initial_user_prompt(**kwargs)},
@@ -178,7 +182,7 @@ def environment_tool_content(
     won: bool,
     include_admissible_actions: bool,
 ) -> str:
-    """把一次环境执行结果渲染为下一轮可见的 tool observation。"""
+    """Render an environment result for the next assistant turn."""
     if won:
         status = "Task completed successfully."
     elif done:
@@ -204,7 +208,7 @@ def environment_tool_content(
 
 
 def tool_message(call_id: str, content: str) -> dict[str, Any]:
-    """构造一条结构化 ALFWorld tool observation。"""
+    """Build a structured ALFWorld observation."""
     return {
         "role": "tool",
         "tool_call_id": call_id,
@@ -229,7 +233,7 @@ def _render_chat(
     *,
     add_generation_prompt: bool,
 ) -> list[int]:
-    """调用模型原生 chat template，并统一为一维 token。"""
+    """Apply the native chat template and flatten the token IDs."""
     rendered = tokenizer.apply_chat_template(
         messages,
         tools=[ALFWORLD_TOOL],
@@ -241,19 +245,19 @@ def _render_chat(
 
 
 def build_prompt(tokenizer: Any, messages: list[dict[str, Any]]) -> list[int]:
-    """渲染包含完整历史、工具定义和下一轮 assistant 起点的 prompt。"""
+    """Render the full history, tool specification, and assistant prefix."""
     return _render_chat(tokenizer, messages, add_generation_prompt=True)
 
 
 def _encoded_text_tokens(tokenizer: Any, text: str) -> list[int]:
-    """把普通文本编码结果统一为一维 token。"""
+    """Flatten the token IDs returned by plain text encoding."""
     return _one_dimensional_tokens(
         tokenizer.encode(text, add_special_tokens=False)
     )
 
 
 def _suffix_prefix_overlap(tokens: list[int], suffix: list[int]) -> int:
-    """返回采样结尾与 assistant 闭合 token 开头的最长重叠长度。"""
+    """Measure the longest overlap between the sample suffix and the closing prefix."""
     for length in range(min(len(tokens), len(suffix)), 0, -1):
         if tokens[-length:] == suffix[:length]:
             return length
@@ -267,10 +271,10 @@ def build_next_prompt(
     completion_tokens: list[int],
     next_tool_message: dict[str, Any],
 ) -> list[int]:
-    """在真实采样 token 后追加 assistant 闭合与 tool observation。
+    """Append the assistant terminator and the tool observation to sampled tokens.
 
-    历史 assistant token 始终沿用 sampler 返回值，不把文本重新 tokenize，
-    从而保证下一轮 prompt 是上一轮真实 token 序列的严格前缀扩展。
+    Keep the original assistant token IDs returned by the sampler so the
+    entire previous sequence remains a strict prefix of the next prompt.
     """
     canonical_prompt = build_prompt(tokenizer, messages_before_assistant)
     placeholder_message = {"role": "assistant", "content": "x"}
@@ -304,6 +308,6 @@ def build_next_prompt(
 
 
 def stop_sequences(tokenizer: Any) -> list[str]:
-    """返回一轮 assistant 生成使用的停止字符串。"""
+    """Return the stop strings for a single assistant turn."""
     eos_token = getattr(tokenizer, "eos_token", None)
     return [eos_token] if eos_token else []

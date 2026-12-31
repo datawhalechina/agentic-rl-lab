@@ -17,7 +17,7 @@ EVAL_KEYS = (
 )
 TRAIN_KEYS = (
     "base_model", "lora_rank", "train_split", "max_train_games", "max_steps",
-    "games_per_batch", "group_size", "max_episode_steps", "max_trajectory_tokens",
+    "games_per_batch", "group_size", "rollout_games_per_chunk", "max_episode_steps", "max_trajectory_tokens",
     "max_assistant_tokens", "temperature", "top_p", "seed", "learning_rate", "beta1",
     "beta2", "weight_decay", "grad_clip_norm", "ppo_clip_low", "ppo_clip_high",
     "include_admissible_actions", "environment_asynchronous",
@@ -134,7 +134,13 @@ def training_budgets(paths: dict[str, Path], evaluations: dict[str, tuple] | Non
             raise ValueError("Completed iteration count does not match the planned budget")
         if reference is not None:
             for key in TRAIN_KEYS:
-                if run["config"][key] != reference["config"][key]:
+                # Old runs sampled all games together and had no chunk setting.
+                if key == "rollout_games_per_chunk":
+                    lhs = run["config"].get(key, run["config"]["games_per_batch"])
+                    rhs = reference["config"].get(key, reference["config"]["games_per_batch"])
+                else:
+                    lhs, rhs = run["config"][key], reference["config"][key]
+                if lhs != rhs:
                     raise ValueError(f"Training budget/config mismatch: {key}")
             if run["dataset_fingerprint"] != reference["dataset_fingerprint"]:
                 raise ValueError("Training game content/order differs")
@@ -179,6 +185,22 @@ def training_budgets(paths: dict[str, Path], evaluations: dict[str, tuple] | Non
             "iteration_seconds": sum(row["time/update_seconds"] for row in metrics),
             "actual_cost_yuan": None,
         }
+        # Main counters describe the surviving checkpoint lineage. Recovery can
+        # have additional billed work, including an unlogged failed iteration.
+        recovery = []
+        continuation = run.get("resume")
+        while continuation:
+            recovery.append({key: continuation[key] for key in (
+                "parent_manifest", "checkpoint_update", "discarded_completed_updates",
+                "discarded_recorded_sampled_tokens", "discarded_recorded_prefill_tokens",
+                "unrecorded_failed_work_not_counted",
+            )})
+            recovery[-1]["accepted_source_changes"] = continuation.get("accepted_source_changes", {})
+            continuation = continuation.get("prior_resume")
+        result[label]["recovery"] = recovery
+        result[label]["implementation_changed_during_training"] = any(
+            item["accepted_source_changes"] for item in recovery
+        )
     return result
 
 

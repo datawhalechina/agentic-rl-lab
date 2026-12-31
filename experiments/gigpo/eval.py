@@ -36,7 +36,7 @@ def _path(value: str | Path) -> Path:
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
-    """解析模型、split、输出和 rollout 参数。"""
+    """Parse model, split, output, and rollout options."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--data-root",
@@ -168,7 +168,7 @@ def mean(values: list[float]) -> float:
 
 
 def split_metrics(trajectories: list[Trajectory], split: str) -> dict[str, float]:
-    """计算一个 split 的成功率和行为指标。"""
+    """Compute success and behavior metrics for one split."""
     steps = [step for trajectory in trajectories for step in trajectory.steps]
     metrics = {
         f"eval/{split}/reward_mean": mean(
@@ -210,7 +210,7 @@ def serializable_args(args: argparse.Namespace) -> dict[str, Any]:
 
 
 def main(args: argparse.Namespace) -> None:
-    """依次评测 seen/unseen，并将逐轨迹结果与 summary 写入一个 JSONL。"""
+    """Evaluate each split in order and write trajectories and a summary to JSONL."""
     selected_splits = (
         ["valid_seen", "valid_unseen"] if args.split == "all" else [args.split]
     )

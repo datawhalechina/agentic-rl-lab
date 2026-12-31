@@ -1,0 +1,16 @@
+# Local configuration; keep the empty example in version control.
+.env*
+!.env.example
+
+# Downloaded data, training artifacts and evaluation outputs.
+datasets/
+outputs/
+eval_results/
+checkpoints/
+swanlog/
+*.swanlab
+
+# Python and macOS caches.
+__pycache__/
+*.py[cod]
+.DS_Store

@@ -1,7 +1,7 @@
 # Adapted from experiments/alfworld/data.py; share the baseline dataset directory.
-"""发现并按固定顺序读取 ALFWorld 的 text-only 游戏。
+"""Discover and read text-only ALFWorld games in a fixed order.
 
-从仓库根目录下载共享数据：
+Download the shared dataset from the repository root.
 
 uv run --extra alfworld alfworld-download \
     --data-dir "experiments/alfworld/datasets/alfworld"
@@ -37,7 +37,7 @@ SUPPORTED_TASK_TYPES = frozenset(
 
 @dataclass(frozen=True)
 class GameExample:
-    """一局可复现的 ALFWorld 游戏。"""
+    """One reproducible ALFWorld game."""
 
     id: str
     split: str
@@ -46,12 +46,12 @@ class GameExample:
 
 
 def default_data_root() -> Path:
-    """返回项目内数据目录；其他位置请通过 ``--data-root`` 显式传入。"""
+    """Return the default dataset directory. Use --data-root to override it."""
     return DEFAULT_DATA_ROOT.resolve()
 
 
 def _dataset_root(data_root: str | Path) -> Path:
-    """兼容传入缓存根目录、json_2.1.1 目录或某个 split 目录。"""
+    """Accept a cache root, a json_2.1.1 directory, or a split directory."""
     root = Path(data_root).expanduser().resolve()
     if root.name in SPLIT_DIRECTORIES.values():
         return root.parent
@@ -60,7 +60,7 @@ def _dataset_root(data_root: str | Path) -> Path:
 
 
 def split_directory(data_root: str | Path, split: str) -> Path:
-    """解析一个公开 split 对应的磁盘目录。"""
+    """Resolve a public split name to a local directory."""
     if split not in SPLIT_DIRECTORIES:
         choices = ", ".join(SPLIT_DIRECTORIES)
         raise ValueError(f"未知 split: {split!r}；可选值为 {choices}")
@@ -84,7 +84,7 @@ def discover_games(
     *,
     task_types: set[str] | frozenset[str] | None = None,
 ) -> list[GameExample]:
-    """发现指定 split 中所有受支持且标记为 solvable 的游戏。"""
+    """Discover supported solvable games in the requested split."""
     directory = split_directory(data_root, split)
     if not directory.is_dir():
         raise FileNotFoundError(
@@ -136,7 +136,7 @@ def shuffled_games(
     *,
     max_games: int = 0,
 ) -> list[GameExample]:
-    """发现游戏后按固定种子打乱，并可限制本次使用数量。"""
+    """Shuffle games with a fixed seed and optionally limit the sample size."""
     games = discover_games(data_root, split)
     random.Random(seed).shuffle(games)
     if max_games > 0:
@@ -149,7 +149,7 @@ def take_batch(
     start: int,
     batch_size: int,
 ) -> list[GameExample]:
-    """从固定游戏序列循环取一个 batch。"""
+    """Read a batch from the fixed game order, wrapping around as needed."""
     if batch_size < 1:
         raise ValueError("batch_size 必须大于等于 1")
     if not games:

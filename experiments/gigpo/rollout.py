@@ -1,5 +1,5 @@
 # Adapted from experiments/alfworld/rollout.py; add per-step rewards and GiGPO advantages.
-"""采样并执行 text-only ALFWorld 的同游戏分组轨迹。"""
+"""Sample and execute grouped trajectories in text-only ALFWorld."""
 
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ MAX_SEQUENCE_TOKENS = 12_000
 
 
 class EnvironmentGroup(Protocol):
-    """rollout 所需的最小环境接口，便于用 fake environment 做单元测试。"""
+    """Minimal rollout interface shared by the real environment and test doubles."""
 
     def reset(self) -> list[EnvironmentState]: ...
 
@@ -44,7 +44,7 @@ EnvironmentFactory = Callable[..., EnvironmentGroup]
 
 @dataclass(frozen=True)
 class RolloutConfig:
-    """保存环境和采样参数。"""
+    """Store environment and sampling settings."""
 
     group_size: int = 8
     max_steps: int = 50
@@ -59,8 +59,11 @@ class RolloutConfig:
     gamma: float = 0.95
     step_weight: float = 1.0
     anchor_mode: str = "observation"
+    games_per_chunk: int | None = None
 
     def __post_init__(self) -> None:
+        if self.games_per_chunk is not None and self.games_per_chunk < 1:
+            raise ValueError("games_per_chunk 必须大于等于 1")
         if self.group_size < 1:
             raise ValueError("group_size 必须大于等于 1")
         if self.max_steps < 1:
@@ -75,7 +78,7 @@ class RolloutConfig:
 
 @dataclass
 class StepRecord:
-    """一次 action 前后的完整训练和环境信息。"""
+    """Training data and environment state for a single action."""
 
     index: int
     observation: str
@@ -103,7 +106,7 @@ class StepRecord:
 
 @dataclass
 class Trajectory:
-    """一条独立环境轨迹。"""
+    """One independent environment trajectory."""
 
     example: GameExample
     group_id: str
@@ -128,7 +131,7 @@ class Trajectory:
 
 @dataclass(frozen=True)
 class RolloutBatch:
-    """一批轨迹及其 advantage 分组统计。"""
+    """A batch of trajectories and advantage statistics."""
 
     trajectories: list[Trajectory]
     advantage_stats: AdvantageStats
@@ -136,7 +139,7 @@ class RolloutBatch:
 
 @dataclass(frozen=True)
 class SampleRequest:
-    """描述一个共享 prompt 或一条分叉轨迹的采样请求。"""
+    """A sampling request for a shared prompt or an individual branch."""
 
     targets: tuple[tuple[int, int], ...]
     prompt_tokens: list[int]
@@ -147,7 +150,7 @@ class SampleRequest:
 
 @dataclass(frozen=True)
 class GeneratedAction:
-    """从 sampler response 中读取的一次待执行动作。"""
+    """An action decoded from the sampler response, pending execution."""
 
     prompt_tokens: list[int]
     completion_tokens: list[int]
@@ -159,7 +162,7 @@ class GeneratedAction:
 
 @dataclass
 class GroupRuntime:
-    """一个游戏组的环境和 K 条分支。"""
+    """The environment and K branches for one game."""
 
     environment: EnvironmentGroup
     trajectories: list[Trajectory]
@@ -186,7 +189,7 @@ def prompt_for_trajectory(
     tokenizer: Any,
     trajectory: Trajectory,
 ) -> list[int]:
-    """返回某条分支包含完整工具历史的真实 token 前缀。"""
+    """Return a branch's exact token prefix with its complete tool history."""
     if trajectory.next_prompt_tokens is not None:
         return trajectory.next_prompt_tokens
     return build_prompt(tokenizer, trajectory.messages)
@@ -196,7 +199,7 @@ def _generation_budget(
     prompt_tokens: list[int],
     config: RolloutConfig,
 ) -> int:
-    """在配置的轨迹上限内计算本轮最多可采样的 token 数。"""
+    """Compute the remaining generation budget for this turn."""
     return min(
         config.max_assistant_tokens,
         config.max_trajectory_tokens - len(prompt_tokens),
@@ -227,7 +230,7 @@ async def _sample_requests_async(
     tokenizer: Any,
     config: RolloutConfig,
 ) -> list[Any]:
-    """并发提交不同 prompt；同一轨迹内部仍保持严格顺序。"""
+    """Submit prompts concurrently while preserving turn order within each trajectory."""
     stop = stop_sequences(tokenizer)
     calls = [
         sampling_client.sample_async(
@@ -275,7 +278,7 @@ def _consume_responses(
     responses: list[Any],
     tokenizer: Any,
 ) -> dict[tuple[int, int], GeneratedAction]:
-    """将 response 中的候选按 (game, branch) 放回原位置。"""
+    """Restore candidates to their original (game, branch) positions."""
     pending: dict[tuple[int, int], GeneratedAction] = {}
     for request, response in zip(requests, responses, strict=True):
         sequences = list(response.sequences)
@@ -298,7 +301,7 @@ def _step_environments(
     runtimes: list[GroupRuntime],
     pending: dict[tuple[int, int], GeneratedAction],
 ) -> dict[int, list[EnvironmentStep]]:
-    """不同游戏组可并发执行；组内一次提交 K 个动作。"""
+    """Run games concurrently and submit K actions together within each game."""
     calls: list[tuple[int, EnvironmentGroup, list[str]]] = []
     for game_index, runtime in enumerate(runtimes):
         targets = [
@@ -333,7 +336,7 @@ def _apply_environment_results(
     tokenizer: Any,
     config: RolloutConfig,
 ) -> None:
-    """写入 StepRecord，并更新各分支的下一状态。"""
+    """Record each step and advance the state of each branch."""
     for (game_index, branch_index), generated in pending.items():
         trajectory = runtimes[game_index].trajectories[branch_index]
         environment_step = results[game_index][branch_index]
@@ -425,10 +428,12 @@ def _initialize_runtimes(
     examples: list[GameExample],
     config: RolloutConfig,
     environment_factory: EnvironmentFactory,
+    *,
+    game_index_offset: int = 0,
 ) -> list[GroupRuntime]:
     runtimes: list[GroupRuntime] = []
     try:
-        for game_index, example in enumerate(examples):
+        for game_index, example in enumerate(examples, start=game_index_offset):
             environment = environment_factory(
                 example,
                 config.group_size,
@@ -444,7 +449,7 @@ def _initialize_runtimes(
                     raise RuntimeError("同游戏 group 的初始 observation 不一致")
                 if len({state.task for state in states}) != 1:
                     raise RuntimeError("同游戏 group 的初始 task 不一致")
-            except Exception:
+            except BaseException:
                 environment.close()
                 raise
 
@@ -469,7 +474,7 @@ def _initialize_runtimes(
                 for branch_index, state in enumerate(states)
             ]
             runtimes.append(GroupRuntime(environment, trajectories))
-    except Exception:
+    except BaseException:
         for runtime in runtimes:
             runtime.environment.close()
         raise
@@ -485,14 +490,46 @@ def rollout_batch(
     environment_factory: EnvironmentFactory | None = None,
     progress_callback: Callable[[int], None] | None = None,
 ) -> RolloutBatch:
-    """完成一批同游戏分组轨迹，再统一计算轨迹级 advantage。"""
+    """Sample chunks with one fixed client, then compute full-batch advantages.
+
+    Chunking changes environment concurrency, not the logical training batch.
+    Global game indices preserve seeds, call IDs and group boundaries.
+    """
     if not examples:
         empty_stats = AdvantageStats(0, 0)
         return RolloutBatch([], empty_stats)
     factory = environment_factory or _default_environment_factory
+    chunk_size = config.games_per_chunk or len(examples)
+    trajectories: list[Trajectory] = []
+    for offset in range(0, len(examples), chunk_size):
+        trajectories.extend(_rollout_games(
+            sampling_client, tokenizer, examples[offset:offset + chunk_size], config,
+            environment_factory=factory, game_index_offset=offset,
+            progress_callback=progress_callback,
+        ))
+    advantage_stats = assign_advantages(
+        trajectories, algorithm=config.algorithm, gamma=config.gamma,
+        step_weight=config.step_weight, anchor_mode=config.anchor_mode,
+    )
+    return RolloutBatch(trajectories, advantage_stats)
+
+
+def _rollout_games(
+    sampling_client: Any,
+    tokenizer: Any,
+    examples: list[GameExample],
+    config: RolloutConfig,
+    *,
+    environment_factory: EnvironmentFactory,
+    game_index_offset: int,
+    progress_callback: Callable[[int], None] | None,
+) -> list[Trajectory]:
+    """Close all environments in this chunk before constructing the next."""
     runtimes: list[GroupRuntime] = []
     try:
-        runtimes = _initialize_runtimes(examples, config, factory)
+        runtimes = _initialize_runtimes(
+            examples, config, environment_factory, game_index_offset=game_index_offset,
+        )
         trajectories = [
             trajectory
             for runtime in runtimes
@@ -505,7 +542,7 @@ def rollout_batch(
 
             requests: list[SampleRequest] = []
             if round_index == 0:
-                # 同游戏 K 条根轨迹共享 prompt，一次请求分叉出 K 个候选。
+                # Sample all K candidates in one request from the shared initial prompt.
                 for game_index, runtime in enumerate(runtimes):
                     root = runtime.trajectories[0]
                     prompt_tokens = prompt_for_trajectory(tokenizer, root)
@@ -529,12 +566,12 @@ def rollout_batch(
                             prompt_tokens=prompt_tokens,
                             num_samples=config.group_size,
                             max_tokens=max_tokens,
-                            seed=config.seed + game_index,
+                            seed=config.seed + root.game_index,
                         )
                     )
             else:
-                # 分叉后每条轨迹状态不同，各自请求一个候选；
-                # 不同轨迹的请求之间并发。
+                # After branching, each trajectory has its own state and needs one sample.
+                # Requests for different trajectories can run concurrently.
                 for game_index, runtime in enumerate(runtimes):
                     for branch_index, trajectory in enumerate(runtime.trajectories):
                         if trajectory.done:
@@ -546,7 +583,7 @@ def rollout_batch(
                             config,
                             seed=(
                                 config.seed
-                                + game_index * 1_000_000
+                                + trajectory.game_index * 1_000_000
                                 + branch_index * 10_000
                                 + round_index
                             ),
@@ -582,15 +619,11 @@ def rollout_batch(
         for runtime in runtimes:
             runtime.environment.close()
 
-    advantage_stats = assign_advantages(
-        trajectories, algorithm=config.algorithm, gamma=config.gamma,
-        step_weight=config.step_weight, anchor_mode=config.anchor_mode,
-    )
-    return RolloutBatch(trajectories, advantage_stats)
+    return trajectories
 
 
 def trajectory_record(trajectory: Trajectory) -> dict[str, Any]:
-    """把轨迹转成适合 JSONL 落盘和人工 review 的结构。"""
+    """Serialize a trajectory for JSONL storage and manual review."""
     return {
         "game_id": trajectory.example.id,
         "game_file": str(trajectory.example.game_file),

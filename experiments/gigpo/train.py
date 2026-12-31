@@ -1,17 +1,20 @@
 # Adapted from experiments/alfworld/train.py; preserve PPO/token layout, add GiGPO and manifests.
 """Train matched-budget GRPO or GiGPO from the repository root.
 
-uv run --extra alfworld python experiments/gigpo/train.py --algorithm gigpo --max-steps 80
+uv run --extra alfworld python experiments/gigpo/train.py --algorithm gigpo --max-steps 200 --save-every 20
 """
 
 from __future__ import annotations
 
 import argparse
+import gc
 import json
 import math
 import os
+import traceback
 from collections import defaultdict
 from dataclasses import asdict, dataclass
+from datetime import datetime
 from pathlib import Path
 from time import perf_counter
 from typing import Any, Sequence
@@ -22,6 +25,7 @@ import swanlab
 from tqdm import tqdm
 
 from data import default_data_root, shuffled_games, take_batch
+from disk_log import UpdateLog
 from experiment import BASE_DIR, dataset_fingerprint, provenance, write_json
 from rollout import (
     MAX_SEQUENCE_TOKENS,
@@ -29,7 +33,10 @@ from rollout import (
     RolloutConfig,
     Trajectory,
     rollout_batch,
+    trajectory_record,
 )
+from training_trace import build_training_trace
+from resume import CORE_FILES, inherited_defaults, prepare_resume, print_checkpoints, read_parent
 
 
 MAX_TRAIN_BATCH_SIZE = 128
@@ -37,12 +44,13 @@ MAX_TRAIN_BATCH_SIZE = 128
 
 @dataclass(frozen=True)
 class TrainingDatum:
-    """PyTRIO Datum 及其装箱、追踪元数据。"""
+    """A PyTRIO Datum with packing and tracing metadata."""
 
     datum: trio.Datum
     num_tokens: int
     loss_tokens: int
     game_id: str
+    group_id: str
     group_index: int
     step_count: int
 
@@ -52,7 +60,7 @@ def _path(value: str | Path) -> Path:
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
-    """解析训练、rollout、奖励和日志参数。"""
+    """Parse training, rollout, reward, and logging options."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--data-root",
@@ -73,8 +81,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--max-steps",
         type=int,
-        default=80,
-        help="最大训练迭代次数，与单条轨迹的 --max-episode-steps 不同",
+        default=200,
+        help="总训练迭代终点；续训时也表示总终点，不是新增轮数",
     )
     parser.add_argument(
         "--games-per-batch",
@@ -85,6 +93,10 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "--group-size",
         type=int,
         default=8,
+    )
+    parser.add_argument(
+        "--rollout-games-per-chunk", type=int, default=1,
+        help="同时采样的游戏数；默认逐游戏采样，收齐 games-per-batch 后才统一更新",
     )
     parser.add_argument(
         "--max-episode-steps",
@@ -171,7 +183,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         default=20,
         help=(
             "每隔多少次 update 保存 state 和 sampler weights；"
-            "0 关闭中间保存，最终产物始终保存"
+            "0 关闭周期保存，额外指定的 checkpoint 和正常结束时的 final 仍保存"
         ),
     )
     parser.add_argument(
@@ -196,10 +208,28 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--gamma", type=float, default=0.95)
     parser.add_argument("--step-weight", type=float, default=1.0)
     parser.add_argument("--anchor-mode", choices=["observation", "observation_actions"], default="observation")
-    parser.add_argument("--checkpoint-steps", type=int, nargs="*", default=[50])
+    parser.add_argument(
+        "--checkpoint-steps", type=int, nargs="*", default=[],
+        help="额外保存 checkpoint 的迭代编号；默认无额外保存点",
+    )
     parser.add_argument("--output-dir", type=Path)
+    parser.add_argument("--resume-manifest", type=_path, help="可选：从旧 run.json 续训；不传则从基座开始正常训练")
+    resume_selection = parser.add_mutually_exclusive_group()
+    resume_selection.add_argument("--resume-step", type=int, help="选择已保存的迭代编号；与 resume-state 二选一；均省略时选最新保存点")
+    resume_selection.add_argument("--resume-state", help="选择 run.json 中记录的完整 Train checkpoint URI；与 resume-step 二选一")
+    parser.add_argument(
+        "--resume-allow-source-change", action="append", choices=CORE_FILES, default=[],
+        help="仅在确认修复后显式允许指定文件改变；可重复，记录前后哈希，默认仍严格拒绝源码差异",
+    )
+    parser.add_argument("--list-checkpoints", action="store_true", help="只列出 resume-manifest 的保存点并退出，不读取游戏或调用云端")
     parser.add_argument("--dry-run", action="store_true", help="Validate local data and print the plan without contacting PyTRIO")
+    preliminary, _ = parser.parse_known_args(argv)
+    if preliminary.resume_manifest:
+        parent = read_parent(preliminary.resume_manifest)
+        parser.set_defaults(**inherited_defaults(parent, {action.dest for action in parser._actions}))
     args = parser.parse_args(argv)
+    if args.resume_manifest and not args.run_name:
+        args.run_name = f"{parent['config']['run_name']}-resume-{datetime.now():%Y%m%d-%H%M%S}"
     args.run_name = args.run_name or f"alfworld-{args.algorithm}-s{args.seed}"
     args.output_dir = _path(args.output_dir or BASE_DIR / "outputs" / args.run_name)
     args.data_root = _path(args.data_root)
@@ -208,6 +238,12 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
 
 
 def _validate_args(args: argparse.Namespace) -> None:
+    if (args.resume_state is not None or args.list_checkpoints) and args.resume_manifest is None:
+        raise ValueError("resume-state/list-checkpoints require resume-manifest")
+    if args.resume_allow_source_change and args.resume_manifest is None:
+        raise ValueError("resume-allow-source-change requires resume-manifest")
+    if args.resume_step is not None and (args.resume_manifest is None or args.resume_step < 1):
+        raise ValueError("resume-step requires resume-manifest and a positive saved iteration")
     if not 0 < args.gamma <= 1:
         raise ValueError("gamma must be in (0, 1]")
     if not math.isfinite(args.step_weight) or args.step_weight < 0:
@@ -218,6 +254,7 @@ def _validate_args(args: argparse.Namespace) -> None:
         "max_steps": args.max_steps,
         "games_per_batch": args.games_per_batch,
         "group_size": args.group_size,
+        "rollout_games_per_chunk": args.rollout_games_per_chunk,
         "max_episode_steps": args.max_episode_steps,
         "max_trajectory_tokens": args.max_trajectory_tokens,
         "max_assistant_tokens": args.max_assistant_tokens,
@@ -247,7 +284,7 @@ def _validate_args(args: argparse.Namespace) -> None:
 
 
 def validate_ppo_datum(datum: trio.Datum) -> None:
-    """Validate PPO arrays locally; locked PyTRIO 0.2.9 has no Datum validator."""
+    """Validate PPO tensors locally for compatibility with PyTRIO 0.2.9."""
     length = datum.model_input.length
     expected = {"target_tokens": "int64", "logprobs": "float32", "advantages": "float32"}
     if length < 1 or set(datum.loss_fn_inputs) != set(expected):
@@ -265,11 +302,11 @@ def build_trajectory_datum(
     *,
     max_sequence_tokens: int,
 ) -> TrainingDatum:
-    """把完整工具轨迹构造成一个右移对齐的 PPO Datum。
+    """Build a next-token PPO Datum from a complete tool trajectory.
 
-    每轮 prompt 相对上一轮只增加 assistant 闭合符和 tool observation。
-    这些环境 token 的 old logprob/advantage 均为 0；所有 assistant completion
-    使用采样时保存的 old logprob 和对应步骤的 combined advantage。
+    Append only the new assistant terminator and tool observation each turn.
+    Environment tokens have zero old log probability and advantage. Assistant
+    tokens keep their sampled log probabilities and the combined step advantage.
     """
     if not trajectory.steps:
         raise ValueError("不能用空轨迹构造 Datum")
@@ -311,8 +348,8 @@ def build_trajectory_datum(
         assistant_token_count += len(step.completion_tokens)
         step_count += 1
 
-    # 最后一次工具返回后可能不再生成 assistant，但它仍属于完整轨迹，
-    # 因此保留真实 token，并明确把训练信号设为 0。
+    # Keep the final tool observation even if the assistant never replies.
+    # It belongs to the context and receives zero training signal.
     if trajectory.next_prompt_tokens is not None:
         if trajectory.next_prompt_tokens[: len(full_tokens)] != full_tokens:
             raise ValueError("最终 tool observation 不是已有轨迹的前缀扩展")
@@ -360,13 +397,14 @@ def build_trajectory_datum(
         num_tokens=len(input_tokens),
         loss_tokens=assistant_token_count,
         game_id=trajectory.example.id,
+        group_id=trajectory.group_id,
         group_index=trajectory.group_index,
         step_count=step_count,
     )
 
 
 def logical_step_count(trajectories: list[Trajectory]) -> int:
-    """统计有 completion 的全部 step；零 advantage 也属于逻辑 batch。"""
+    """Count all completed steps, including those with zero advantage."""
     return sum(
         bool(step.completion_tokens)
         for trajectory in trajectories
@@ -409,7 +447,7 @@ def rollout_metrics(
     datums: list[TrainingDatum],
     logical_steps: int,
 ) -> dict[str, float]:
-    """汇总环境、终局奖励、advantage 与完整轨迹 Datum 指标。"""
+    """Summarize environment, reward, advantage, and trajectory metrics."""
     trajectories = batch.trajectories
     steps = [step for trajectory in trajectories for step in trajectory.steps]
     rewards = [trajectory.reward for trajectory in trajectories]
@@ -464,7 +502,7 @@ def rollout_metrics(
 
 
 def merge_trainer_metrics(results: list[Any]) -> dict[str, float]:
-    """把 PyTRIO 单次 batch 返回的数值指标统一加上 trainer 前缀。"""
+    """Prefix the numeric metrics returned by PyTRIO with trainer."""
     values: dict[str, list[float]] = defaultdict(list)
     for result in results:
         for key, value in dict(result.metrics).items():
@@ -484,7 +522,7 @@ def pick_mean_loss(metrics: dict[str, float]) -> float | None:
 
 
 def save_checkpoint(training_client: Any, name: str) -> dict[str, str]:
-    """同时保存训练 state 和供 eval.py 使用的 sampler weights。"""
+    """Save both the full training state and the sampler weights used for evaluation."""
     state = training_client.save_state(name=f"{name}-state").result()
     weights = training_client.save_weights_for_sampler(
         name=f"{name}-weights"
@@ -502,7 +540,10 @@ def serializable_config(args: argparse.Namespace) -> dict[str, Any]:
 
 
 def main(args: argparse.Namespace) -> None:
-    """运行 rollout -> advantage -> PPO backward -> optimizer 的训练闭环。"""
+    """Run rollout, advantage computation, PPO backward, and optimizer updates."""
+    if args.list_checkpoints:
+        print_checkpoints(args.resume_manifest)
+        return
     games = shuffled_games(
         args.data_root,
         args.train_split,
@@ -515,7 +556,21 @@ def main(args: argparse.Namespace) -> None:
         "game_order": [game.id for game in games], "checkpoints": [],
         "planned_trajectories": args.max_steps * args.games_per_batch * args.group_size,
         "completed_updates": 0, "optimizer_updates": 0,
+        "training_trace": {"schema_version": 2, "file": "training_trace.json"},
+        "rollout_samples": {"schema_version": 1, "file": "rollout_samples.json"},
     }
+    resume_plan = prepare_resume(args, manifest) if args.resume_manifest else None
+    start_update = resume_plan["checkpoint_update"] if resume_plan else 0
+    if resume_plan:
+        manifest["resume"] = {key: value for key, value in resume_plan.items()
+                              if key not in {"rows", "checkpoints"}}
+        manifest["checkpoints"] = resume_plan["checkpoints"]
+        manifest["completed_updates"] = start_update
+        manifest["optimizer_updates"] = resume_plan["optimizer_updates"]
+        for name in ("training_trace", "rollout_samples"):
+            manifest[name]["first_update"] = start_update + 1
+            manifest[name]["history_manifest"] = str(args.resume_manifest)
+            manifest[name]["history_through_update"] = start_update
     if args.dry_run:
         print(json.dumps(manifest, ensure_ascii=False, indent=2))
         return
@@ -523,57 +578,82 @@ def main(args: argparse.Namespace) -> None:
     manifest_path = args.output_dir / "run.json"
     write_json(manifest_path, manifest)
     metrics_path = args.output_dir / "metrics.jsonl"
+    if resume_plan:
+        with metrics_path.open("x", encoding="utf-8") as file:
+            for row in resume_plan["rows"]:
+                file.write(json.dumps(row, ensure_ascii=False) + "\n")
+    trace_file = manifest["training_trace"]["file"]
+    trace_path = args.output_dir / trace_file
+    trace_log = UpdateLog(trace_path, {
+        "schema_version": 2, "type": "training_comparison_log",
+        "run_name": args.run_name,
+    }, start_update=start_update)
+    samples_file = manifest["rollout_samples"]["file"]
+    samples_path = args.output_dir / samples_file
+    samples_log = UpdateLog(samples_path, {
+        "schema_version": 1, "type": "training_rollout_samples",
+        "run_name": args.run_name,
+    }, start_update=start_update)
 
     def checkpoint(update: int, name: str) -> None:
         paths = save_checkpoint(training_client, name)
         manifest["checkpoints"].append({"update": update, **paths})
         write_json(manifest_path, manifest)
 
-    service_client = trio.ServiceClient()
-    training_client = service_client.create_lora_training_client(
-        base_model=args.base_model,
-        rank=args.lora_rank,
-        seed=args.seed,
-    )
-    tokenizer = training_client.get_tokenizer()
-
-    rollout_config = RolloutConfig(
-        group_size=args.group_size,
-        max_steps=args.max_episode_steps,
-        max_trajectory_tokens=args.max_trajectory_tokens,
-        max_assistant_tokens=args.max_assistant_tokens,
-        temperature=args.temperature,
-        top_p=args.top_p,
-        seed=args.seed,
-        include_admissible_actions=args.include_admissible_actions,
-        environment_asynchronous=args.environment_asynchronous,
-        algorithm=args.algorithm, gamma=args.gamma,
-        step_weight=args.step_weight, anchor_mode=args.anchor_mode,
-    )
-    adam_params = trio.AdamParams(
-        learning_rate=args.learning_rate,
-        beta1=args.beta1,
-        beta2=args.beta2,
-        weight_decay=args.weight_decay,
-        grad_clip_norm=args.grad_clip_norm,
-    )
-    ppo_config = {
-        "clip_low_threshold": args.ppo_clip_low,
-        "clip_high_threshold": args.ppo_clip_high,
-    }
-
-    swanlab.init(
-        project=args.swanlab_project,
-        name=args.run_name,
-        mode=args.swanlab_mode,
-        config=serializable_config(args),
-        tags=["pytrio", "alfworld", args.algorithm],
-    )
-    manifest["status"] = "running"
-    write_json(manifest_path, manifest)
+    tracking_started = False
     try:
-        with tqdm(total=args.max_steps, desc="Training", unit="update") as progress:
-            for update_index in range(args.max_steps):
+        service_client = trio.ServiceClient()
+        if resume_plan:
+            print(f"Resuming after update {start_update}; target={args.max_steps}; state={resume_plan['state']}")
+            training_client = service_client.create_training_client_from_state_with_optimizer(
+                path=resume_plan["state"],
+            )
+        else:
+            training_client = service_client.create_lora_training_client(
+                base_model=args.base_model,
+                rank=args.lora_rank,
+                seed=args.seed,
+            )
+        tokenizer = training_client.get_tokenizer()
+
+        rollout_config = RolloutConfig(
+            group_size=args.group_size,
+            max_steps=args.max_episode_steps,
+            max_trajectory_tokens=args.max_trajectory_tokens,
+            max_assistant_tokens=args.max_assistant_tokens,
+            temperature=args.temperature,
+            top_p=args.top_p,
+            seed=args.seed,
+            include_admissible_actions=args.include_admissible_actions,
+            environment_asynchronous=args.environment_asynchronous,
+            algorithm=args.algorithm, gamma=args.gamma,
+            step_weight=args.step_weight, anchor_mode=args.anchor_mode,
+            games_per_chunk=args.rollout_games_per_chunk,
+        )
+        adam_params = trio.AdamParams(
+            learning_rate=args.learning_rate,
+            beta1=args.beta1,
+            beta2=args.beta2,
+            weight_decay=args.weight_decay,
+            grad_clip_norm=args.grad_clip_norm,
+        )
+        ppo_config = {
+            "clip_low_threshold": args.ppo_clip_low,
+            "clip_high_threshold": args.ppo_clip_high,
+        }
+
+        swanlab.init(
+            project=args.swanlab_project,
+            name=args.run_name,
+            mode=args.swanlab_mode,
+            config={**serializable_config(args), "resume_from_update": start_update},
+            tags=["pytrio", "alfworld", args.algorithm],
+        )
+        tracking_started = True
+        manifest["status"] = "running"
+        write_json(manifest_path, manifest)
+        with tqdm(total=args.max_steps, initial=start_update, desc="Training", unit="update") as progress:
+            for update_index in range(start_update, args.max_steps):
                 started = perf_counter()
                 games_batch = take_batch(
                     games,
@@ -598,6 +678,20 @@ def main(args: argparse.Namespace) -> None:
                         rollout_config,
                         progress_callback=rollout_progress.update,
                     )
+                # Persist every sampled answer before filtering or training. IDs
+                # match training_trace.json, including rejected/invalid samples.
+                samples_log.append({
+                    "update": update_index + 1,
+                    "sampled_after_optimizer_updates": manifest["optimizer_updates"],
+                    "trajectories": [
+                        {
+                            **trajectory_record(trajectory),
+                            "trajectory_id": f"u{update_index + 1}:t{trajectory_index}",
+                            "game_index": trajectory.game_index,
+                        }
+                        for trajectory_index, trajectory in enumerate(batch.trajectories)
+                    ],
+                })
                 progress.set_postfix(phase="datums", refresh=True)
                 logical_steps = logical_step_count(batch.trajectories)
                 datums = build_training_datums(
@@ -610,19 +704,30 @@ def main(args: argparse.Namespace) -> None:
                         f"{MAX_TRAIN_BATCH_SIZE}"
                     )
 
+                trace = build_training_trace(
+                    batch.trajectories, update=update_index + 1,
+                    algorithm=args.algorithm, gamma=args.gamma,
+                    step_weight=args.step_weight, anchor_mode=args.anchor_mode,
+                    selected_trajectories={(item.group_id, item.group_index) for item in datums},
+                )
+                trace["advantage_stats"] = asdict(batch.advantage_stats)
+                trace_log.append(trace)
+
                 progress.set_postfix(phase="backward", refresh=True)
                 trainer_results = []
                 if datums:
-                    result = training_client.forward_backward(
+                    trainer_results.append(training_client.forward_backward(
                         [item.datum for item in datums],
                         loss_fn="ppo",
                         loss_fn_config=ppo_config,
-                    ).result()
-                    trainer_results.append(result)
+                    ).result())
                     progress.set_postfix(phase="optimizer", refresh=True)
                     training_client.optim_step(adam_params).result()
                     manifest["optimizer_updates"] += 1
 
+                trace["training_status"] = "completed" if datums else "skipped"
+                trace["optimizer_steps"] = int(bool(datums))
+                trace_log.replace_last(trace)
                 manifest["completed_updates"] = update_index + 1
                 if ((args.save_every > 0 and (update_index + 1) % args.save_every == 0)
                         or update_index + 1 in args.checkpoint_steps):
@@ -645,7 +750,10 @@ def main(args: argparse.Namespace) -> None:
                 metrics["train/update_skipped"] = float(not datums)
                 metrics["time/update_seconds"] = perf_counter() - started
                 with metrics_path.open("a", encoding="utf-8") as file:
-                    file.write(json.dumps({"update": update_index + 1, "game_ids": [g.id for g in games_batch], **metrics}) + "\n")
+                    file.write(json.dumps({
+                        "update": update_index + 1, "game_ids": [g.id for g in games_batch],
+                        "trace_file": trace_file, "samples_file": samples_file, **metrics,
+                    }) + "\n")
                 write_json(manifest_path, manifest)
                 swanlab.log(metrics, step=update_index)
 
@@ -668,17 +776,25 @@ def main(args: argparse.Namespace) -> None:
                     f"mean_steps={metrics['rollout/steps_mean']:.2f} "
                     f"loss={loss_text}"
                 )
+                # Do not let next-round environment workers inherit the previous
+                # batch's token arrays, training results or audit objects.
+                del batch, datums, trace, trainer_results
+                gc.collect()
 
         checkpoint(args.max_steps, f"{args.run_name}-final")
     except KeyboardInterrupt:
         manifest["status"] = "aborted"
         write_json(manifest_path, manifest)
-        swanlab.finish(state="aborted")
+        if tracking_started:
+            swanlab.finish(state="aborted")
         raise
     except Exception as error:
         manifest["status"] = "failed"
+        manifest["error"] = {"type": type(error).__name__, "message": str(error), "traceback_file": "error.log"}
+        (args.output_dir / "error.log").write_text(traceback.format_exc(), encoding="utf-8")
         write_json(manifest_path, manifest)
-        swanlab.finish(state="crashed", error=f"{type(error).__name__}: {error}")
+        if tracking_started:
+            swanlab.finish(state="crashed", error=f"{type(error).__name__}: {error}")
         raise
     else:
         manifest["status"] = "completed"
