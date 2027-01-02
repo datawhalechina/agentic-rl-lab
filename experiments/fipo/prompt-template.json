@@ -1,0 +1,4 @@
+{
+  "before_question": "<|im_start|>user\nA box has 5 red and 3 blue pencils. How many pencils are there?\nProvide a numerical answer without units, written inside \\boxed{}.<|im_end|>\n<|im_start|>assistant\nThere are 5 + 3 = 8 pencils. \\boxed{8}<|im_end|>\n<|im_start|>user\n",
+  "after_question": "\nProvide a numerical answer without units, written inside \\boxed{}.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
+}
